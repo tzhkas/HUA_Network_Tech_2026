@@ -1,0 +1,33 @@
+{
+  "builderCount": 2,
+  "description": "Two-builder split dividing the core chassis, internal gears, dials, and side walls (Bags 1-4) from the exterior top/bottom trim, front speaker grille, phone mount, carrying handle, and sound brick (Bags 5-8).",
+  "slots": [
+    {
+      "slot": 1,
+      "role": "Core Chassis, Gear Mechanisms, Dials & Side Panels",
+      "assignedBags": [1, 2, 3, 4],
+      "startStep": 1,
+      "endStep": 138,
+      "startPage": 10,
+      "endPage": 112,
+      "dependencies": []
+    },
+    {
+      "slot": 2,
+      "role": "Exterior Trim, Speaker Grille, Phone Mount, Handle & Sound Brick",
+      "assignedBags": [5, 6, 7, 8],
+      "startStep": 139,
+      "endStep": 262,
+      "startPage": 113,
+      "endPage": 184,
+      "dependencies": [
+        {
+          "dependsOnSlot": 1,
+          "dependsOnStep": 138,
+          "unlocksAtStep": 150,
+          "instructionMessage": "Build the standalone bottom trim bar (Steps 139-149) in parallel, then wait for Builder 1 to finish the internal mechanisms and side panels (Step 138) before attaching it at Step 150."
+        }
+      ]
+    }
+  ]
+}

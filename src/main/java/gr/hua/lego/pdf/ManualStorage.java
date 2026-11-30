@@ -43,8 +43,11 @@ public class ManualStorage {
             return bytes;
         }
 
-        // On-the-fly slicing from master PDF (e.g. data/10334.pdf) or fallback
-        Path masterPdf = dataDir.resolve(setId + ".pdf");
+        // On-the-fly slicing from master PDF in sets directory (e.g. data/sets/10334/10334.pdf) or fallback
+        Path masterPdf = dataDir.resolve("sets").resolve(setId).resolve(setId + ".pdf");
+        if (!Files.exists(masterPdf)) {
+            masterPdf = dataDir.resolve(setId + ".pdf");
+        }
         String titleInfo = String.format("Set %s | Builder Slot %d/%d (%s)", setId, slot, builderCount, role);
 
         byte[] slicedBytes = PdfManualSlicer.slicePages(masterPdf, startPage, endPage, titleInfo);

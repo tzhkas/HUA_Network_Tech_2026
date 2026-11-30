@@ -1,0 +1,16 @@
+{
+  "builderCount": 1,
+  "description": "Solo sequential build completing all 8 bags from the lower chassis and internal worm-gear tuning mechanism through the exterior shell, speaker grille, carrying handle, and sound brick.",
+  "slots": [
+    {
+      "slot": 1,
+      "role": "Master Radio Builder",
+      "assignedBags": [1, 2, 3, 4, 5, 6, 7, 8],
+      "startStep": 1,
+      "endStep": 262,
+      "startPage": 10,
+      "endPage": 184,
+      "dependencies": []
+    }
+  ]
+}

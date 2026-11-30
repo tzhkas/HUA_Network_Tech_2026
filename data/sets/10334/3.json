@@ -1,0 +1,50 @@
+{
+  "builderCount": 3,
+  "description": "Three-builder division separating the internal chassis and gear/tuner mechanism (Bags 1-3), the dial window, right knob, and exterior shell panels (Bags 4-5), and the parallel front speaker grille, phone mount, handle, and sound brick (Bags 6-8).",
+  "slots": [
+    {
+      "slot": 1,
+      "role": "Lower Chassis, Worm-Gear Rail, Left Knob & Tuning Needle",
+      "assignedBags": [1, 2, 3],
+      "startStep": 1,
+      "endStep": 95,
+      "startPage": 10,
+      "endPage": 88,
+      "dependencies": []
+    },
+    {
+      "slot": 2,
+      "role": "Dial Window, Right Tuner Knob & Exterior Housing Panels",
+      "assignedBags": [4, 5],
+      "startStep": 96,
+      "endStep": 168,
+      "startPage": 89,
+      "endPage": 129,
+      "dependencies": [
+        {
+          "dependsOnSlot": 1,
+          "dependsOnStep": 95,
+          "unlocksAtStep": 96,
+          "instructionMessage": "Wait for Builder 1 to finish the lower chassis, worm-gear tuner, and internal trigger assembly (Step 95) before installing the dial window and exterior panels starting at Step 96."
+        }
+      ]
+    },
+    {
+      "slot": 3,
+      "role": "Front Speaker Grille, Phone Holder, Handle & Sound Brick",
+      "assignedBags": [6, 7, 8],
+      "startStep": 169,
+      "endStep": 262,
+      "startPage": 130,
+      "endPage": 184,
+      "dependencies": [
+        {
+          "dependsOnSlot": 2,
+          "dependsOnStep": 168,
+          "unlocksAtStep": 232,
+          "instructionMessage": "Build the standalone front speaker grille and internal smartphone frame (Steps 169-231) in parallel, then wait for Builder 2 to complete the outer radio shell (Step 168) before mounting the grille at Step 232."
+        }
+      ]
+    }
+  ]
+}

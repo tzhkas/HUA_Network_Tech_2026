@@ -53,12 +53,14 @@ public class LegoSyncServer {
         udpThread.setDaemon(true);
         udpThread.start();
 
-        // Start Web Dashboard HTTP Bridge
-        try {
-            dashboardServer = new DashboardServer(httpPort, roomManager, workloadRepository);
-            dashboardServer.start();
-        } catch (Exception e) {
-            System.out.println("[Web Dashboard] Notice: HTTP Monitor could not bind port " + httpPort + " (" + e.getMessage() + ")");
+        // Start Web Dashboard HTTP Bridge if configured
+        if (httpPort > 0) {
+            try {
+                dashboardServer = new DashboardServer(httpPort, roomManager, workloadRepository);
+                dashboardServer.start();
+            } catch (Exception e) {
+                System.out.println("[Web Dashboard] Notice: HTTP Monitor could not bind port " + httpPort + " (" + e.getMessage() + ")");
+            }
         }
 
         // Start Core TCP Protocol Server
