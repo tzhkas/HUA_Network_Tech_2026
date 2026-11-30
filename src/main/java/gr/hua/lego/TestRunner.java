@@ -27,8 +27,8 @@ public class TestRunner {
             System.out.println("  ✓ Builder 2 (Bob) assigned Slot 2 & pre-sliced PDF received");
             System.out.println("  ✓ Builder 3 (Charlie) assigned Slot 3 & pre-sliced PDF received");
             System.out.println("  ✓ Builder 4 rejected with 409 ROOM_FULL");
-            System.out.println("  ✓ Step dependency enforced (Bob blocked until Alice completes step 90)");
-            System.out.println("  ✓ Step dependency unblocked when Alice finishes step 90");
+            System.out.println("  ✓ Step dependency enforced (Bob blocked until Alice completes step 95)");
+            System.out.println("  ✓ Step dependency unblocked when Alice finishes step 95");
             System.out.println("  ✓ Room status tracking verified");
         } catch (Throwable t) {
             System.err.println("\n[FAILED] Test execution failed: " + t.getMessage());
@@ -111,18 +111,18 @@ public class TestRunner {
         assertEquals(409, b4Join.getStatusCode(), "4th player must be rejected with 409 ROOM_FULL");
 
         // 7. Test step dependency checkpoint:
-        // In the 3-player plan for 10334, Builder 2 step 91+ depends on Builder 1 completing step 90!
-        LegoResponse earlyStep = builder2.reportStepDone(roomCode, 2, 95);
-        assertEquals(400, earlyStep.getStatusCode(), "Step 95 before prerequisite must fail with 400");
-        assertTrue(earlyStep.getRawLine().contains("BLOCKED"), "Builder 2 must be blocked until Builder 1 finishes step 90");
+        // In the 3-player plan for 10334, Builder 2 step 96+ depends on Builder 1 completing step 95!
+        LegoResponse earlyStep = builder2.reportStepDone(roomCode, 2, 100);
+        assertEquals(400, earlyStep.getStatusCode(), "Step 100 before prerequisite must fail with 400");
+        assertTrue(earlyStep.getRawLine().contains("BLOCKED"), "Builder 2 must be blocked until Builder 1 finishes step 95");
 
-        // Builder 1 finishes step 90
-        LegoResponse b1Step = builder1.reportStepDone(roomCode, 1, 90);
-        assertTrue(b1Step.isSuccess(), "Builder 1 step 90 should be acknowledged: " + b1Step.getRawLine());
+        // Builder 1 finishes step 95
+        LegoResponse b1Step = builder1.reportStepDone(roomCode, 1, 95);
+        assertTrue(b1Step.isSuccess(), "Builder 1 step 95 should be acknowledged: " + b1Step.getRawLine());
 
-        // Now Builder 2 can proceed with step 95
-        LegoResponse unblockedStep = builder2.reportStepDone(roomCode, 2, 95);
-        assertTrue(unblockedStep.isSuccess(), "Builder 2 step 95 must now succeed: " + unblockedStep.getRawLine());
+        // Now Builder 2 can proceed with step 100
+        LegoResponse unblockedStep = builder2.reportStepDone(roomCode, 2, 100);
+        assertTrue(unblockedStep.isSuccess(), "Builder 2 step 100 must now succeed: " + unblockedStep.getRawLine());
 
         // 8. Master queries room status
         LegoResponse statusResp = master.getRoomStatus(roomCode);

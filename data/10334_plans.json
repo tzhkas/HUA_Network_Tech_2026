@@ -1,54 +1,54 @@
 {
   "setId": "10334",
-  "name": "LEGO Icons Retro Radio",
+  "name": "Retro Radio",
   "totalBags": 8,
   "totalSteps": 262,
-  "totalPages": 185,
+  "totalPages": 200,
   "scenarios": {
     "1": {
       "builderCount": 1,
-      "description": "Solo Master Builder: Constructs full radio sequentially (Bags 1 to 8).",
+      "description": "Solo sequential build completing all 8 bags from the lower chassis and internal worm-gear tuning mechanism through the exterior shell, speaker grille, carrying handle, and sound brick.",
       "slots": [
         {
           "slot": 1,
-          "role": "Master Solo Builder",
+          "role": "Master Radio Builder",
           "assignedBags": [1, 2, 3, 4, 5, 6, 7, 8],
           "startStep": 1,
           "endStep": 262,
           "startPage": 10,
-          "endPage": 185,
+          "endPage": 184,
           "dependencies": []
         }
       ]
     },
     "2": {
       "builderCount": 2,
-      "description": "2 Builders: Internal Chassis & Sound Mechanism vs. Outer Cabinet & Dials.",
+      "description": "Two-builder split dividing the core chassis, internal gears, dials, and side walls (Bags 1-4) from the exterior top/bottom trim, front speaker grille, phone mount, carrying handle, and sound brick (Bags 5-8).",
       "slots": [
         {
           "slot": 1,
-          "role": "Internal Chassis & Soundbrick Core",
+          "role": "Core Chassis, Gear Mechanisms, Dials & Side Panels",
           "assignedBags": [1, 2, 3, 4],
           "startStep": 1,
-          "endStep": 130,
+          "endStep": 138,
           "startPage": 10,
-          "endPage": 95,
+          "endPage": 112,
           "dependencies": []
         },
         {
           "slot": 2,
-          "role": "Outer Cabinet, Speaker Grille & Dials",
+          "role": "Exterior Trim, Speaker Grille, Phone Mount, Handle & Sound Brick",
           "assignedBags": [5, 6, 7, 8],
-          "startStep": 131,
+          "startStep": 139,
           "endStep": 262,
-          "startPage": 96,
-          "endPage": 185,
+          "startPage": 113,
+          "endPage": 184,
           "dependencies": [
             {
               "dependsOnSlot": 1,
-              "dependsOnStep": 130,
-              "unlocksAtStep": 131,
-              "instructionMessage": "Wait for Builder 1 to finish the Soundbrick chassis before mounting the outer shell."
+              "dependsOnStep": 138,
+              "unlocksAtStep": 150,
+              "instructionMessage": "Build the standalone bottom trim bar (Steps 139-149) in parallel, then wait for Builder 1 to finish the internal mechanisms and side panels (Step 138) before attaching it at Step 150."
             }
           ]
         }
@@ -56,49 +56,49 @@
     },
     "3": {
       "builderCount": 3,
-      "description": "3 Builders: Base Frame, Speaker & Dial Mechanics, Top Panel & Antenna.",
+      "description": "Three-builder division separating the internal chassis and gear/tuner mechanism (Bags 1-3), the dial window, right knob, and exterior shell panels (Bags 4-5), and the parallel front speaker grille, phone mount, handle, and sound brick (Bags 6-8).",
       "slots": [
         {
           "slot": 1,
-          "role": "Foundation & Soundbrick Mechanism",
+          "role": "Lower Chassis, Worm-Gear Rail, Left Knob & Tuning Needle",
           "assignedBags": [1, 2, 3],
           "startStep": 1,
-          "endStep": 90,
+          "endStep": 95,
           "startPage": 10,
-          "endPage": 68,
+          "endPage": 88,
           "dependencies": []
         },
         {
           "slot": 2,
-          "role": "Speaker Grille & Volume Control Dial",
-          "assignedBags": [4, 5, 6],
-          "startStep": 91,
-          "endStep": 180,
-          "startPage": 69,
-          "endPage": 132,
+          "role": "Dial Window, Right Tuner Knob & Exterior Housing Panels",
+          "assignedBags": [4, 5],
+          "startStep": 96,
+          "endStep": 168,
+          "startPage": 89,
+          "endPage": 129,
           "dependencies": [
             {
               "dependsOnSlot": 1,
-              "dependsOnStep": 90,
-              "unlocksAtStep": 91,
-              "instructionMessage": "Wait for Builder 1 base chassis completion before attaching speaker grille."
+              "dependsOnStep": 95,
+              "unlocksAtStep": 96,
+              "instructionMessage": "Wait for Builder 1 to finish the lower chassis, worm-gear tuner, and internal trigger assembly (Step 95) before installing the dial window and exterior panels starting at Step 96."
             }
           ]
         },
         {
           "slot": 3,
-          "role": "Tuning Dial, Top Handle & Antenna",
-          "assignedBags": [7, 8],
-          "startStep": 181,
+          "role": "Front Speaker Grille, Phone Holder, Handle & Sound Brick",
+          "assignedBags": [6, 7, 8],
+          "startStep": 169,
           "endStep": 262,
-          "startPage": 133,
-          "endPage": 185,
+          "startPage": 130,
+          "endPage": 184,
           "dependencies": [
             {
               "dependsOnSlot": 2,
-              "dependsOnStep": 180,
-              "unlocksAtStep": 181,
-              "instructionMessage": "Wait for Builder 2 dial integration before final cabinet closure and handle installation."
+              "dependsOnStep": 168,
+              "unlocksAtStep": 232,
+              "instructionMessage": "Build the standalone front speaker grille and internal smartphone frame (Steps 169-231) in parallel, then wait for Builder 2 to complete the outer radio shell (Step 168) before mounting the grille at Step 232."
             }
           ]
         }
@@ -106,66 +106,66 @@
     },
     "4": {
       "builderCount": 4,
-      "description": "4 Builders: Modular assembly across base, sound core, front grille, and exterior trim.",
+      "description": "Four-builder modular split assigning two complete bags per builder across the base chassis and worm-gear rail (Bags 1-2), dials and side panels (Bags 3-4), top/bottom shell and lower grille (Bags 5-6), and upper grille, phone mount, handle, and sound brick (Bags 7-8).",
       "slots": [
         {
           "slot": 1,
-          "role": "Lower Base Framework",
+          "role": "Lower Chassis & Worm-Gear Tuner Rail",
           "assignedBags": [1, 2],
           "startStep": 1,
-          "endStep": 65,
+          "endStep": 51,
           "startPage": 10,
-          "endPage": 52,
+          "endPage": 49,
           "dependencies": []
         },
         {
           "slot": 2,
-          "role": "Soundbrick Core & Actuation Lever",
+          "role": "Tuning Scale, Knobs, Needle & Side Panels",
           "assignedBags": [3, 4],
-          "startStep": 66,
-          "endStep": 130,
-          "startPage": 53,
-          "endPage": 95,
+          "startStep": 52,
+          "endStep": 138,
+          "startPage": 50,
+          "endPage": 112,
           "dependencies": [
             {
               "dependsOnSlot": 1,
-              "dependsOnStep": 65,
-              "unlocksAtStep": 66,
-              "instructionMessage": "Wait for Builder 1 base framework before seating the Soundbrick module."
+              "dependsOnStep": 51,
+              "unlocksAtStep": 52,
+              "instructionMessage": "Wait for Builder 1 to finish mounting the worm-gear tuner rail onto the lower chassis (Step 51) before installing the tuning dial scale, knobs, and side panels at Step 52."
             }
           ]
         },
         {
           "slot": 3,
-          "role": "Vintage Speaker Grille & Dial Face",
+          "role": "Bottom/Top Exterior Panels & Lower Speaker Grille",
           "assignedBags": [5, 6],
-          "startStep": 131,
-          "endStep": 195,
-          "startPage": 96,
-          "endPage": 142,
+          "startStep": 139,
+          "endStep": 194,
+          "startPage": 113,
+          "endPage": 141,
           "dependencies": [
             {
               "dependsOnSlot": 2,
-              "dependsOnStep": 130,
-              "unlocksAtStep": 131,
-              "instructionMessage": "Wait for Builder 2 sound unit locking."
+              "dependsOnStep": 138,
+              "unlocksAtStep": 150,
+              "instructionMessage": "Build the standalone bottom trim panel (Steps 139-149) in parallel, then wait for Builder 2 to finish the side panels (Step 138) before attaching it at Step 150."
             }
           ]
         },
         {
           "slot": 4,
-          "role": "Outer Enclosure, Handle & Telescoping Antenna",
+          "role": "Upper Speaker Grille, Phone Mount, Handle & Sound Brick",
           "assignedBags": [7, 8],
-          "startStep": 196,
+          "startStep": 195,
           "endStep": 262,
-          "startPage": 143,
-          "endPage": 185,
+          "startPage": 142,
+          "endPage": 184,
           "dependencies": [
             {
               "dependsOnSlot": 3,
-              "dependsOnStep": 195,
-              "unlocksAtStep": 196,
-              "instructionMessage": "Wait for Builder 3 speaker front panel before locking top trim."
+              "dependsOnStep": 194,
+              "unlocksAtStep": 195,
+              "instructionMessage": "Wait for Builder 3 to finish the top/bottom shell panels and lower speaker grille (Step 194) before extending the grille at Step 195 and mounting it onto the radio at Step 232."
             }
           ]
         }
@@ -173,83 +173,83 @@
     },
     "5": {
       "builderCount": 5,
-      "description": "5 Builders: Maximum parallel build team. High parallelism with synchronization checkpoints.",
+      "description": "Five-builder maximum parallel build dividing the radio into chassis and worm-gear rail (Bags 1-2), tuning gears and left knob (Bag 3), dial window, right knob, and side panels (Bag 4), top/bottom trim and lower grille (Bags 5-6), and upper grille, phone mount, handle, and sound brick (Bags 7-8).",
       "slots": [
         {
           "slot": 1,
-          "role": "Foundation Plate & Support Feet",
-          "assignedBags": [1],
+          "role": "Lower Chassis & Worm-Gear Tuner Rail",
+          "assignedBags": [1, 2],
           "startStep": 1,
-          "endStep": 40,
+          "endStep": 51,
           "startPage": 10,
-          "endPage": 34,
+          "endPage": 49,
           "dependencies": []
         },
         {
           "slot": 2,
-          "role": "Soundbrick Cradle & Actuator",
-          "assignedBags": [2, 3],
-          "startStep": 41,
+          "role": "Tuning Scale, Gear Train, Left Knob & Sound Trigger",
+          "assignedBags": [3],
+          "startStep": 52,
           "endStep": 95,
-          "startPage": 35,
-          "endPage": 72,
+          "startPage": 50,
+          "endPage": 88,
           "dependencies": [
             {
               "dependsOnSlot": 1,
-              "dependsOnStep": 40,
-              "unlocksAtStep": 41,
-              "instructionMessage": "Wait for Builder 1 foundation feet."
+              "dependsOnStep": 51,
+              "unlocksAtStep": 52,
+              "instructionMessage": "Wait for Builder 1 to mount the worm-gear rail onto the lower chassis (Step 51) before adding the tuning scale, gears, and On/Off dial at Step 52."
             }
           ]
         },
         {
           "slot": 3,
-          "role": "Tuning Gear Train & Mechanical Coupling",
-          "assignedBags": [4, 5],
+          "role": "Dial Window, Right Tuner Knob & Mint-Green Side Panels",
+          "assignedBags": [4],
           "startStep": 96,
-          "endStep": 150,
-          "startPage": 73,
+          "endStep": 138,
+          "startPage": 89,
           "endPage": 112,
           "dependencies": [
             {
               "dependsOnSlot": 2,
               "dependsOnStep": 95,
               "unlocksAtStep": 96,
-              "instructionMessage": "Wait for Builder 2 cradle alignment."
+              "instructionMessage": "Wait for Builder 2 to complete the internal gear train and trigger block (Step 95) before enclosing the dial window and attaching the side panels at Step 96."
             }
           ]
         },
         {
           "slot": 4,
-          "role": "Speaker Grille & Turquoise Bezel",
-          "assignedBags": [6, 7],
-          "startStep": 151,
-          "endStep": 210,
+          "role": "Bottom/Top Exterior Shell Panels & Lower Speaker Grille",
+          "assignedBags": [5, 6],
+          "startStep": 139,
+          "endStep": 194,
           "startPage": 113,
-          "endPage": 152,
+          "endPage": 141,
           "dependencies": [
             {
               "dependsOnSlot": 3,
-              "dependsOnStep": 150,
-              "unlocksAtStep": 151,
-              "instructionMessage": "Wait for Builder 3 mechanical gear testing."
+              "dependsOnStep": 138,
+              "unlocksAtStep": 150,
+              "instructionMessage": "Build the standalone bottom trim panel (Steps 139-149) in parallel, then wait for Builder 3 to attach the side panels (Step 138) before mounting it at Step 150."
             }
           ]
         },
         {
           "slot": 5,
-          "role": "Antenna, Folding Handle & Final Badging",
-          "assignedBags": [8],
-          "startStep": 211,
+          "role": "Upper Speaker Grille, Phone Mount, Handle & Sound Brick",
+          "assignedBags": [7, 8],
+          "startStep": 195,
           "endStep": 262,
-          "startPage": 153,
-          "endPage": 185,
+          "startPage": 142,
+          "endPage": 184,
           "dependencies": [
             {
               "dependsOnSlot": 4,
-              "dependsOnStep": 210,
-              "unlocksAtStep": 211,
-              "instructionMessage": "Wait for Builder 4 bezel mounting."
+              "dependsOnStep": 194,
+              "unlocksAtStep": 195,
+              "instructionMessage": "Wait for Builder 4 to complete the top/bottom housing panels and lower speaker grille (Step 194) before building the upper speaker grille at Step 195 and completing final assembly."
             }
           ]
         }
