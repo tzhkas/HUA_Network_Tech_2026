@@ -655,3 +655,9 @@
   .assignment-grid { grid-template-columns: 1fr; }
   .wizard-progress { flex-wrap: wrap; }
 }
+
+.room-card { margin-top: 16px; padding-top: 12px; border-top: 1px solid #e5e7eb; }
+.room-card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.builder-row { display: grid; grid-template-columns: 1.4fr 2fr 48px; align-items: center; gap: 12px; padding: 6px 0; }
+.builder-info { display: flex; flex-direction: column; }
+.builder-info small { color: #6b7280; }

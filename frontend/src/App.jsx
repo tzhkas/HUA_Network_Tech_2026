@@ -22,6 +22,7 @@ export default function App() {
   const [endPage, setEndPage] = useState(1)
   const [backendStatus, setBackendStatus] = useState(null)
   const [availableSets, setAvailableSets] = useState([])
+  const [roomsData, setRoomsData] = useState({ totalRooms: 0, totalConnected: 0, rooms: [] })
 
   useEffect(() => {
     async function checkBackend() {
@@ -48,9 +49,24 @@ export default function App() {
       } catch (err) {}
     }
 
+    async function loadRooms() {
+      try {
+        const res = await fetch('http://localhost:8080/api/rooms')
+        if (res.ok) {
+          setRoomsData(await res.json())
+        }
+      } catch (err) {
+        setRoomsData({ totalRooms: 0, totalConnected: 0, rooms: [] })
+      }
+    }
+
     checkBackend()
     loadSets()
-    const timer = setInterval(checkBackend, 3000)
+    loadRooms()
+    const timer = setInterval(() => {
+      checkBackend()
+      loadRooms()
+    }, 3000)
     return () => clearInterval(timer)
   }, [])
 
@@ -228,8 +244,8 @@ export default function App() {
                 <>
                   <div className="stats">
                     {[
-                      ['Connected devices', '0', 'Currently connected clients'],
-                      ['Active sessions', '0', 'Running sessions'],
+                      ['Connected devices', String(roomsData.totalConnected), 'Currently connected clients'],
+                      ['Active sessions', String(roomsData.totalRooms), 'Running sessions'],
                       ['PDF documents', pdfInfo ? '1' : '0', 'Available instruction files'],
                       ['Data transferred', '0 MB', 'Total transfer volume']
                     ].map(([label, value, detail]) => (
@@ -240,6 +256,39 @@ export default function App() {
                       </div>
                     ))}
                   </div>
+
+                  {roomsData.rooms.length > 0 && (
+                    <section className="panel">
+                      <h3>Active Rooms</h3>
+                      {roomsData.rooms.map(room => (
+                        <div className="room-card" key={room.roomCode}>
+                          <div className="room-card-header">
+                            <strong>Room {room.roomCode}</strong>
+                            <span className="badge">
+                              Set {room.setId} · {room.connected}/{room.totalBuilders} builders
+                            </span>
+                          </div>
+                          {room.builders.map(builder => (
+                            <div className="builder-row" key={builder.slot}>
+                              <div className="builder-info">
+                                <strong>{builder.playerName}</strong>
+                                <small>
+                                  Slot {builder.slot} · {builder.role} · step {builder.currentStep} of {builder.endStep}
+                                </small>
+                              </div>
+                              <div className="progress-track">
+                                <div
+                                  className="progress-fill"
+                                  style={{ width: `${builder.progressPercent}%` }}
+                                />
+                              </div>
+                              <strong>{builder.progressPercent}%</strong>
+                            </div>
+                          ))}
+                        </div>
+                      ))}
+                    </section>
+                  )}
 
                   <section className="panel">
                     <h3>Instruction Library</h3>
