@@ -1,16 +1,19 @@
-cat > .gitignore <<'EOF'
-# IntelliJ IDEA
-.idea/
-
-# Maven
+# Target / build artifacts
 target/
-
-# Java
 *.class
 
-# macOS
+# Downloads and test artifacts
+downloads/
+test-downloads/
+
+# IDE files
+.idea/
+*.iml
 .DS_Store
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
 
 # Logs
 *.log
-EOF

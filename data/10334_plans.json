@@ -1,0 +1,259 @@
+{
+  "setId": "10334",
+  "name": "LEGO Icons Retro Radio",
+  "totalBags": 8,
+  "totalSteps": 262,
+  "totalPages": 185,
+  "scenarios": {
+    "1": {
+      "builderCount": 1,
+      "description": "Solo Master Builder: Constructs full radio sequentially (Bags 1 to 8).",
+      "slots": [
+        {
+          "slot": 1,
+          "role": "Master Solo Builder",
+          "assignedBags": [1, 2, 3, 4, 5, 6, 7, 8],
+          "startStep": 1,
+          "endStep": 262,
+          "startPage": 10,
+          "endPage": 185,
+          "dependencies": []
+        }
+      ]
+    },
+    "2": {
+      "builderCount": 2,
+      "description": "2 Builders: Internal Chassis & Sound Mechanism vs. Outer Cabinet & Dials.",
+      "slots": [
+        {
+          "slot": 1,
+          "role": "Internal Chassis & Soundbrick Core",
+          "assignedBags": [1, 2, 3, 4],
+          "startStep": 1,
+          "endStep": 130,
+          "startPage": 10,
+          "endPage": 95,
+          "dependencies": []
+        },
+        {
+          "slot": 2,
+          "role": "Outer Cabinet, Speaker Grille & Dials",
+          "assignedBags": [5, 6, 7, 8],
+          "startStep": 131,
+          "endStep": 262,
+          "startPage": 96,
+          "endPage": 185,
+          "dependencies": [
+            {
+              "dependsOnSlot": 1,
+              "dependsOnStep": 130,
+              "unlocksAtStep": 131,
+              "instructionMessage": "Wait for Builder 1 to finish the Soundbrick chassis before mounting the outer shell."
+            }
+          ]
+        }
+      ]
+    },
+    "3": {
+      "builderCount": 3,
+      "description": "3 Builders: Base Frame, Speaker & Dial Mechanics, Top Panel & Antenna.",
+      "slots": [
+        {
+          "slot": 1,
+          "role": "Foundation & Soundbrick Mechanism",
+          "assignedBags": [1, 2, 3],
+          "startStep": 1,
+          "endStep": 90,
+          "startPage": 10,
+          "endPage": 68,
+          "dependencies": []
+        },
+        {
+          "slot": 2,
+          "role": "Speaker Grille & Volume Control Dial",
+          "assignedBags": [4, 5, 6],
+          "startStep": 91,
+          "endStep": 180,
+          "startPage": 69,
+          "endPage": 132,
+          "dependencies": [
+            {
+              "dependsOnSlot": 1,
+              "dependsOnStep": 90,
+              "unlocksAtStep": 91,
+              "instructionMessage": "Wait for Builder 1 base chassis completion before attaching speaker grille."
+            }
+          ]
+        },
+        {
+          "slot": 3,
+          "role": "Tuning Dial, Top Handle & Antenna",
+          "assignedBags": [7, 8],
+          "startStep": 181,
+          "endStep": 262,
+          "startPage": 133,
+          "endPage": 185,
+          "dependencies": [
+            {
+              "dependsOnSlot": 2,
+              "dependsOnStep": 180,
+              "unlocksAtStep": 181,
+              "instructionMessage": "Wait for Builder 2 dial integration before final cabinet closure and handle installation."
+            }
+          ]
+        }
+      ]
+    },
+    "4": {
+      "builderCount": 4,
+      "description": "4 Builders: Modular assembly across base, sound core, front grille, and exterior trim.",
+      "slots": [
+        {
+          "slot": 1,
+          "role": "Lower Base Framework",
+          "assignedBags": [1, 2],
+          "startStep": 1,
+          "endStep": 65,
+          "startPage": 10,
+          "endPage": 52,
+          "dependencies": []
+        },
+        {
+          "slot": 2,
+          "role": "Soundbrick Core & Actuation Lever",
+          "assignedBags": [3, 4],
+          "startStep": 66,
+          "endStep": 130,
+          "startPage": 53,
+          "endPage": 95,
+          "dependencies": [
+            {
+              "dependsOnSlot": 1,
+              "dependsOnStep": 65,
+              "unlocksAtStep": 66,
+              "instructionMessage": "Wait for Builder 1 base framework before seating the Soundbrick module."
+            }
+          ]
+        },
+        {
+          "slot": 3,
+          "role": "Vintage Speaker Grille & Dial Face",
+          "assignedBags": [5, 6],
+          "startStep": 131,
+          "endStep": 195,
+          "startPage": 96,
+          "endPage": 142,
+          "dependencies": [
+            {
+              "dependsOnSlot": 2,
+              "dependsOnStep": 130,
+              "unlocksAtStep": 131,
+              "instructionMessage": "Wait for Builder 2 sound unit locking."
+            }
+          ]
+        },
+        {
+          "slot": 4,
+          "role": "Outer Enclosure, Handle & Telescoping Antenna",
+          "assignedBags": [7, 8],
+          "startStep": 196,
+          "endStep": 262,
+          "startPage": 143,
+          "endPage": 185,
+          "dependencies": [
+            {
+              "dependsOnSlot": 3,
+              "dependsOnStep": 195,
+              "unlocksAtStep": 196,
+              "instructionMessage": "Wait for Builder 3 speaker front panel before locking top trim."
+            }
+          ]
+        }
+      ]
+    },
+    "5": {
+      "builderCount": 5,
+      "description": "5 Builders: Maximum parallel build team. High parallelism with synchronization checkpoints.",
+      "slots": [
+        {
+          "slot": 1,
+          "role": "Foundation Plate & Support Feet",
+          "assignedBags": [1],
+          "startStep": 1,
+          "endStep": 40,
+          "startPage": 10,
+          "endPage": 34,
+          "dependencies": []
+        },
+        {
+          "slot": 2,
+          "role": "Soundbrick Cradle & Actuator",
+          "assignedBags": [2, 3],
+          "startStep": 41,
+          "endStep": 95,
+          "startPage": 35,
+          "endPage": 72,
+          "dependencies": [
+            {
+              "dependsOnSlot": 1,
+              "dependsOnStep": 40,
+              "unlocksAtStep": 41,
+              "instructionMessage": "Wait for Builder 1 foundation feet."
+            }
+          ]
+        },
+        {
+          "slot": 3,
+          "role": "Tuning Gear Train & Mechanical Coupling",
+          "assignedBags": [4, 5],
+          "startStep": 96,
+          "endStep": 150,
+          "startPage": 73,
+          "endPage": 112,
+          "dependencies": [
+            {
+              "dependsOnSlot": 2,
+              "dependsOnStep": 95,
+              "unlocksAtStep": 96,
+              "instructionMessage": "Wait for Builder 2 cradle alignment."
+            }
+          ]
+        },
+        {
+          "slot": 4,
+          "role": "Speaker Grille & Turquoise Bezel",
+          "assignedBags": [6, 7],
+          "startStep": 151,
+          "endStep": 210,
+          "startPage": 113,
+          "endPage": 152,
+          "dependencies": [
+            {
+              "dependsOnSlot": 3,
+              "dependsOnStep": 150,
+              "unlocksAtStep": 151,
+              "instructionMessage": "Wait for Builder 3 mechanical gear testing."
+            }
+          ]
+        },
+        {
+          "slot": 5,
+          "role": "Antenna, Folding Handle & Final Badging",
+          "assignedBags": [8],
+          "startStep": 211,
+          "endStep": 262,
+          "startPage": 153,
+          "endPage": 185,
+          "dependencies": [
+            {
+              "dependsOnSlot": 4,
+              "dependsOnStep": 210,
+              "unlocksAtStep": 211,
+              "instructionMessage": "Wait for Builder 4 bezel mounting."
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

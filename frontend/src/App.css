@@ -85,6 +85,11 @@
   margin-right: 8px;
 }
 
+.dot.dot-online {
+  background: #10b981;
+  box-shadow: 0 0 8px #10b981;
+}
+
 .main { margin-left: 250px; min-height: 100vh; }
 
 .topbar {

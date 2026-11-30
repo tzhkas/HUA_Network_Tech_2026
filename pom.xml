@@ -15,9 +15,25 @@
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <junit.version>5.11.4</junit.version>
         <jackson.version>2.18.2</jackson.version>
+        <pdfbox.version>3.0.3</pdfbox.version>
+        <gson.version>2.11.0</gson.version>
     </properties>
 
     <dependencies>
+        <!-- Apache PDFBox for slicing PDF instruction manuals -->
+        <dependency>
+            <groupId>org.apache.pdfbox</groupId>
+            <artifactId>pdfbox</artifactId>
+            <version>${pdfbox.version}</version>
+        </dependency>
+
+        <!-- Gson for AI workload division plans -->
+        <dependency>
+            <groupId>com.google.code.gson</groupId>
+            <artifactId>gson</artifactId>
+            <version>${gson.version}</version>
+        </dependency>
+
         <!-- JSON serialization and deserialization -->
         <dependency>
             <groupId>com.fasterxml.jackson.core</groupId>

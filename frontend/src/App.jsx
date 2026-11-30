@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useRef, useState, useEffect } from 'react'
 import {
   loadPdfDocument,
   getPdfInfo,
@@ -20,6 +20,39 @@ export default function App() {
   const [error, setError] = useState('')
   const [startPage, setStartPage] = useState(1)
   const [endPage, setEndPage] = useState(1)
+  const [backendStatus, setBackendStatus] = useState(null)
+  const [availableSets, setAvailableSets] = useState([])
+
+  useEffect(() => {
+    async function checkBackend() {
+      try {
+        const res = await fetch('http://localhost:8080/api/status')
+        if (res.ok) {
+          const data = await res.json()
+          setBackendStatus(data)
+        } else {
+          setBackendStatus(null)
+        }
+      } catch (err) {
+        setBackendStatus(null)
+      }
+    }
+
+    async function loadSets() {
+      try {
+        const res = await fetch('http://localhost:8080/api/sets')
+        if (res.ok) {
+          const data = await res.json()
+          setAvailableSets(data)
+        }
+      } catch (err) {}
+    }
+
+    checkBackend()
+    loadSets()
+    const timer = setInterval(checkBackend, 3000)
+    return () => clearInterval(timer)
+  }, [])
 
   const inputRef = useRef(null)
 
@@ -142,8 +175,9 @@ export default function App() {
         </button>
 
         <div className="sidebar-footer">
-          <span className="dot" /> Backend offline
-          <small>LEGO-DP · Version 1.0</small>
+          <span className={`dot ${backendStatus ? 'dot-online' : ''}`} style={backendStatus ? { background: '#10b981' } : {}} /> 
+          {backendStatus ? 'LEGOSYNC Online' : 'Backend offline'}
+          <small>{backendStatus ? `TCP:${backendStatus.tcpPort} · UDP:${backendStatus.udpPort}` : 'LEGOSYNC · Version 1.0'}</small>
         </div>
       </aside>
 
@@ -164,7 +198,9 @@ export default function App() {
                   <h1>Server Dashboard</h1>
                   <p>Manage LEGO instruction distribution and connected devices.</p>
                 </div>
-                <span className="badge">● Offline</span>
+                <span className="badge" style={backendStatus ? { background: '#d1fae5', color: '#065f46' } : {}}>
+                  {backendStatus ? '● Server Online (TCP: 9000 | UDP: 9001)' : '● Offline'}
+                </span>
               </div>
 
               {pdfInfo && (
