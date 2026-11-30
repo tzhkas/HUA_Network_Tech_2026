@@ -240,6 +240,39 @@ export default function App() {
                 </div>
               )}
 
+              {roomsData.rooms.length > 0 && (
+                <section className="panel">
+                  <h3>Active Rooms</h3>
+                  {roomsData.rooms.map(room => (
+                    <div className="room-card" key={room.roomCode}>
+                      <div className="room-card-header">
+                        <strong>Room {room.roomCode}</strong>
+                        <span className="badge">
+                          Set {room.setId} · {room.connected}/{room.totalBuilders} builders
+                        </span>
+                      </div>
+                      {room.builders.map(builder => (
+                        <div className="builder-row" key={builder.slot}>
+                          <div className="builder-info">
+                            <strong>{builder.playerName}</strong>
+                            <small>
+                              Slot {builder.slot} · {builder.role} · step {builder.currentStep} of {builder.endStep}
+                            </small>
+                          </div>
+                          <div className="progress-track">
+                            <div
+                              className="progress-fill"
+                              style={{ width: `${builder.progressPercent}%` }}
+                            />
+                          </div>
+                          <strong>{builder.progressPercent}%</strong>
+                        </div>
+                      ))}
+                    </div>
+                  ))}
+                </section>
+              )}
+
               {wizardStep === 1 && (
                 <>
                   <div className="stats">
@@ -256,39 +289,6 @@ export default function App() {
                       </div>
                     ))}
                   </div>
-
-                  {roomsData.rooms.length > 0 && (
-                    <section className="panel">
-                      <h3>Active Rooms</h3>
-                      {roomsData.rooms.map(room => (
-                        <div className="room-card" key={room.roomCode}>
-                          <div className="room-card-header">
-                            <strong>Room {room.roomCode}</strong>
-                            <span className="badge">
-                              Set {room.setId} · {room.connected}/{room.totalBuilders} builders
-                            </span>
-                          </div>
-                          {room.builders.map(builder => (
-                            <div className="builder-row" key={builder.slot}>
-                              <div className="builder-info">
-                                <strong>{builder.playerName}</strong>
-                                <small>
-                                  Slot {builder.slot} · {builder.role} · step {builder.currentStep} of {builder.endStep}
-                                </small>
-                              </div>
-                              <div className="progress-track">
-                                <div
-                                  className="progress-fill"
-                                  style={{ width: `${builder.progressPercent}%` }}
-                                />
-                              </div>
-                              <strong>{builder.progressPercent}%</strong>
-                            </div>
-                          ))}
-                        </div>
-                      ))}
-                    </section>
-                  )}
 
                   <section className="panel">
                     <h3>Instruction Library</h3>
