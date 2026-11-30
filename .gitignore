@@ -17,3 +17,9 @@ frontend/dist/
 
 # Logs
 *.log
+
+# Other IDEs
+.classpath
+.project
+.settings/
+.vscode/

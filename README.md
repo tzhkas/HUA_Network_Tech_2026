@@ -50,4 +50,4 @@ java -cp "target/classes:target/test-classes:..." gr.hua.lego.TestRunner
 
 ### 5. Wireshark Dissector
 Copy `wireshark/legosync.lua` to your Wireshark plugins directory to decode packets with label `LEGOSYNC`.
-See [wireshark/README.md](file:///wireshark/README.md) for details.
+See [wireshark/README.md](wireshark/README.md) for details.
