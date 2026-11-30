@@ -97,18 +97,18 @@ public class LegoSyncIntegrationTest {
         assertEquals(409, b4Join.getStatusCode(), "4th player must be rejected when room is full");
 
         // 7. Test step dependency checkpoint:
-        // In the 3-player plan for 10334, Builder 2 step 91+ depends on Builder 1 completing step 90!
-        LegoResponse earlyStep = builder2.reportStepDone(roomCode, 2, 95);
+        // In the 3-player plan for 10334, Builder 2 step 96+ depends on Builder 1 completing step 95!
+        LegoResponse earlyStep = builder2.reportStepDone(roomCode, 2, 100);
         assertEquals(400, earlyStep.getStatusCode());
-        assertTrue(earlyStep.getRawLine().contains("BLOCKED"), "Builder 2 must be blocked until Builder 1 finishes step 90");
+        assertTrue(earlyStep.getRawLine().contains("BLOCKED"), "Builder 2 must be blocked until Builder 1 finishes step 95");
 
-        // Builder 1 finishes step 90
-        LegoResponse b1Step = builder1.reportStepDone(roomCode, 1, 90);
-        assertTrue(b1Step.isSuccess(), "Builder 1 step 90 should be acknowledged: " + b1Step.getRawLine());
+        // Builder 1 finishes step 95
+        LegoResponse b1Step = builder1.reportStepDone(roomCode, 1, 95);
+        assertTrue(b1Step.isSuccess(), "Builder 1 step 95 should be acknowledged: " + b1Step.getRawLine());
 
-        // Now Builder 2 can proceed with step 95
-        LegoResponse unblockedStep = builder2.reportStepDone(roomCode, 2, 95);
-        assertTrue(unblockedStep.isSuccess(), "Builder 2 step 95 must now succeed: " + unblockedStep.getRawLine());
+        // Now Builder 2 can proceed with step 100
+        LegoResponse unblockedStep = builder2.reportStepDone(roomCode, 2, 100);
+        assertTrue(unblockedStep.isSuccess(), "Builder 2 step 100 must now succeed: " + unblockedStep.getRawLine());
 
         // 8. Master queries room status
         LegoResponse statusResp = master.getRoomStatus(roomCode);
