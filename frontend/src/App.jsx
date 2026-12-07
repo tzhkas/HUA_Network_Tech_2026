@@ -5,6 +5,7 @@ import {
   generateThumbnails
 } from './pdf/pdfProcessor'
 import ManualViewer from './ManualViewer'
+import { API_BASE } from './config'
 import './App.css'
 
 export default function App() {
@@ -36,7 +37,7 @@ export default function App() {
   useEffect(() => {
     async function checkBackend() {
       try {
-        const res = await fetch('http://localhost:8080/api/status')
+        const res = await fetch(`${API_BASE}/api/status`)
         if (res.ok) {
           const data = await res.json()
           setBackendStatus(data)
@@ -50,7 +51,7 @@ export default function App() {
 
     async function loadSets() {
       try {
-        const res = await fetch('http://localhost:8080/api/sets')
+        const res = await fetch(`${API_BASE}/api/sets`)
         if (res.ok) {
           const data = await res.json()
           setAvailableSets(data)
@@ -60,7 +61,7 @@ export default function App() {
 
     async function loadRooms() {
       try {
-        const res = await fetch('http://localhost:8080/api/rooms')
+        const res = await fetch(`${API_BASE}/api/rooms`)
         if (res.ok) {
           setRoomsData(await res.json())
         }
@@ -142,7 +143,7 @@ export default function App() {
     setCreateError('')
     try {
       const res = await fetch(
-        `http://localhost:8080/api/room-create?setId=${createSetId}&builders=${createBuilders}`,
+        `${API_BASE}/api/room-create?setId=${createSetId}&builders=${createBuilders}`,
         { method: 'POST' }
       )
       const data = await res.json()
@@ -161,7 +162,7 @@ export default function App() {
     setJoinError('')
     try {
       const res = await fetch(
-        `http://localhost:8080/api/room-join?room=${joinCode}&name=${encodeURIComponent(joinName)}`,
+        `${API_BASE}/api/room-join?room=${joinCode}&name=${encodeURIComponent(joinName)}`,
         { method: 'POST' }
       )
       const data = await res.json()

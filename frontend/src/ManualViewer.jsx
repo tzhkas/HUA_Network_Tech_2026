@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { loadPdfFromUrl } from './pdf/pdfProcessor'
+import { API_BASE } from './config'
 
-const API = 'http://localhost:8080'
 
 export default function ManualViewer({ setId, builders, slot }) {
   const canvasRef = useRef(null)
@@ -13,7 +13,7 @@ export default function ManualViewer({ setId, builders, slot }) {
   useEffect(() => {
     let cancelled = false
     let loaded = null
-    const url = `${API}/api/manual?setId=${setId}&builders=${builders}&slot=${slot}`
+    const url = `${API_BASE}/api/manual?setId=${setId}&builders=${builders}&slot=${slot}`
     loadPdfFromUrl(url)
       .then(doc => {
         if (cancelled) {
