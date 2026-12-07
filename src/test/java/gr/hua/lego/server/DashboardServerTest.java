@@ -31,7 +31,13 @@ class DashboardServerTest {
         RoomManager roomManager = newRoomManager();
         BuildRoom room = roomManager.createRoom("10334", 2);
         room.join("Nikos \"The Builder\"");
-        assertEquals("OK", room.recordStepDone(1, 13)); // 13 of 130 steps = 10%
+
+        JsonObject before = firstBuilder(roomManager);
+        int endStep = before.get("endStep").getAsInt();
+        assertEquals(0, before.get("currentStep").getAsInt());
+        assertEquals(0, before.get("progressPercent").getAsInt());
+
+        assertEquals("OK", room.recordStepDone(1, endStep));
 
         JsonObject json = JsonParser.parseString(
                 DashboardServer.buildRoomsJson(roomManager)).getAsJsonObject();
@@ -51,7 +57,14 @@ class DashboardServerTest {
         JsonObject builder = builders.get(0).getAsJsonObject();
         assertEquals(1, builder.get("slot").getAsInt());
         assertEquals("Nikos \"The Builder\"", builder.get("playerName").getAsString());
-        assertEquals(13, builder.get("currentStep").getAsInt());
-        assertEquals(10, builder.get("progressPercent").getAsInt());
+        assertEquals(endStep, builder.get("currentStep").getAsInt());
+        assertEquals(100, builder.get("progressPercent").getAsInt());
+    }
+
+    private JsonObject firstBuilder(RoomManager roomManager) {
+        return JsonParser.parseString(DashboardServer.buildRoomsJson(roomManager))
+                .getAsJsonObject()
+                .getAsJsonArray("rooms").get(0).getAsJsonObject()
+                .getAsJsonArray("builders").get(0).getAsJsonObject();
     }
 }
