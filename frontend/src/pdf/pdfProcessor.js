@@ -114,3 +114,12 @@ export async function generateThumbnails(
 
   return thumbnails
 }
+
+/**
+ * Loads a PDF from a URL (e.g. the Java server's /api/manual endpoint)
+ * and returns its PDF.js document.
+ */
+export async function loadPdfFromUrl(url) {
+  const loadingTask = pdfjsLib.getDocument({ url })
+  return await loadingTask.promise
+}

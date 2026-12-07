@@ -4,6 +4,7 @@ import {
   getPdfInfo,
   generateThumbnails
 } from './pdf/pdfProcessor'
+import ManualViewer from './ManualViewer'
 import './App.css'
 
 export default function App() {
@@ -22,6 +23,8 @@ export default function App() {
   const [endPage, setEndPage] = useState(1)
   const [backendStatus, setBackendStatus] = useState(null)
   const [availableSets, setAvailableSets] = useState([])
+  const [clientSelection, setClientSelection] = useState({ setId: '10334', builders: 2, slot: 1 })
+  const [clientLoaded, setClientLoaded] = useState(false)
   const [roomsData, setRoomsData] = useState({ totalRooms: 0, totalConnected: 0, rooms: [] })
 
   useEffect(() => {
@@ -565,11 +568,60 @@ export default function App() {
                 <span className="badge">● Disconnected</span>
               </div>
 
-              <section className="viewer panel">
-                <div className="upload-symbol">▧</div>
-                <h2>No instructions available</h2>
-                <p>Connect to a LEGO server to receive your assigned pages.</p>
+              <section className="panel">
+                <div className="manual-picker">
+                  <label>
+                    Set
+                    <input
+                      value={clientSelection.setId}
+                      onChange={e => setClientSelection({ ...clientSelection, setId: e.target.value.replace(/\D/g, '') })}
+                    />
+                  </label>
+                  <label>
+                    Builders
+                    <select
+                      value={clientSelection.builders}
+                      onChange={e => {
+                        const builders = Number(e.target.value)
+                        setClientSelection({ ...clientSelection, builders, slot: Math.min(clientSelection.slot, builders) })
+                      }}
+                    >
+                      {[1, 2, 3, 4, 5].map(n => <option key={n} value={n}>{n}</option>)}
+                    </select>
+                  </label>
+                  <label>
+                    My slot
+                    <select
+                      value={clientSelection.slot}
+                      onChange={e => setClientSelection({ ...clientSelection, slot: Number(e.target.value) })}
+                    >
+                      {Array.from({ length: clientSelection.builders }, (_, i) => i + 1).map(n => (
+                        <option key={n} value={n}>{n}</option>
+                      ))}
+                    </select>
+                  </label>
+                  <button className="primary-button" onClick={() => setClientLoaded(true)}>
+                    Load my manual
+                  </button>
+                </div>
               </section>
+
+              {clientLoaded ? (
+                <section className="viewer panel">
+                  <ManualViewer
+                    key={`${clientSelection.setId}-${clientSelection.builders}-${clientSelection.slot}`}
+                    setId={clientSelection.setId}
+                    builders={clientSelection.builders}
+                    slot={clientSelection.slot}
+                  />
+                </section>
+              ) : (
+                <section className="viewer panel">
+                  <div className="upload-symbol">▧</div>
+                  <h2>No instructions available</h2>
+                  <p>Choose your slot and load your assigned pages from the server.</p>
+                </section>
+              )}
             </>
           )}
         </div>
