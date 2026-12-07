@@ -702,3 +702,18 @@
 .viewer-error {
   color: #b91c1c;
 }
+
+/* Room code */
+.room-code-box {
+  margin-top: 16px;
+  display: inline-flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px 28px;
+  border: 2px dashed #d1d5db;
+  border-radius: 12px;
+}
+.room-code-box strong {
+  font-size: 44px;
+  letter-spacing: 8px;
+}

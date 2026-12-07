@@ -11,6 +11,7 @@ import gr.hua.lego.workload.WorkloadRepository;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.net.InetSocketAddress;
+import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -108,6 +109,72 @@ public class DashboardServer {
             try (OutputStream os = exchange.getResponseBody()) {
                 os.write(bytes);
             }
+        });
+
+        server.createContext("/api/room-create", exchange -> {
+            addCorsHeaders(exchange);
+            if ("OPTIONS".equalsIgnoreCase(exchange.getRequestMethod())) {
+                exchange.sendResponseHeaders(204, -1);
+                return;
+            }
+            if (!"POST".equalsIgnoreCase(exchange.getRequestMethod())) {
+                sendJsonResponse(exchange, 405, "{\"error\":\"METHOD_NOT_ALLOWED\"}");
+                return;
+            }
+            Map<String, String> q = parseQuery(exchange.getRequestURI().getRawQuery());
+            try {
+                int builders = Integer.parseInt(q.get("builders"));
+                BuildRoom room = roomManager.createRoom(q.get("setId"), builders);
+                Map<String, Object> json = new LinkedHashMap<>();
+                json.put("roomCode", room.getRoomCode());
+                json.put("setId", room.getSetId());
+                json.put("totalBuilders", room.getTotalBuilders());
+                sendJsonResponse(exchange, 200, new Gson().toJson(json));
+            } catch (IllegalArgumentException e) {
+                // also covers NumberFormatException (a subclass of IllegalArgumentException)
+                Map<String, Object> json = new LinkedHashMap<>();
+                json.put("error", e.getMessage() == null ? "BAD_PARAMS" : e.getMessage());
+                sendJsonResponse(exchange, 400, new Gson().toJson(json));
+            }
+        });
+
+        server.createContext("/api/room-join", exchange -> {
+            addCorsHeaders(exchange);
+            if ("OPTIONS".equalsIgnoreCase(exchange.getRequestMethod())) {
+                exchange.sendResponseHeaders(204, -1);
+                return;
+            }
+            if (!"POST".equalsIgnoreCase(exchange.getRequestMethod())) {
+                sendJsonResponse(exchange, 405, "{\"error\":\"METHOD_NOT_ALLOWED\"}");
+                return;
+            }
+            Map<String, String> q = parseQuery(exchange.getRequestURI().getRawQuery());
+            String code = q.get("room");
+            String name = q.get("name") == null ? "" : URLDecoder.decode(q.get("name"), StandardCharsets.UTF_8).trim();
+            if (code == null || !code.matches("\\d{4}") || name.isEmpty() || name.length() > 30) {
+                sendJsonResponse(exchange, 400, "{\"error\":\"BAD_PARAMS\"}");
+                return;
+            }
+            BuildRoom room = roomManager.getRoom(code);
+            if (room == null) {
+                sendJsonResponse(exchange, 404, "{\"error\":\"ROOM_NOT_FOUND\"}");
+                return;
+            }
+            BuilderSession session = room.join(name);
+            if (session == null) {
+                sendJsonResponse(exchange, 409, "{\"error\":\"ROOM_FULL\"}");
+                return;
+            }
+            SlotPlan plan = session.getSlotPlan();
+            Map<String, Object> json = new LinkedHashMap<>();
+            json.put("roomCode", room.getRoomCode());
+            json.put("setId", room.getSetId());
+            json.put("totalBuilders", room.getTotalBuilders());
+            json.put("slot", plan.slot());
+            json.put("role", plan.role());
+            json.put("startStep", plan.startStep());
+            json.put("endStep", plan.endStep());
+            sendJsonResponse(exchange, 200, new Gson().toJson(json));
         });
 
         server.setExecutor(null); // default executor

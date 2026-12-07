@@ -72,17 +72,13 @@ public class RoomManager {
     }
 
     private String generateUniqueRoomCode() {
-        String chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+        // 4-digit numeric code, 1000-9999 (easy to type on a phone or another laptop)
         for (int attempts = 0; attempts < 1000; attempts++) {
-            StringBuilder sb = new StringBuilder();
-            for (int i = 0; i < 4; i++) {
-                sb.append(chars.charAt(random.nextInt(chars.length())));
-            }
-            String code = sb.toString();
+            String code = String.valueOf(1000 + random.nextInt(9000));
             if (!rooms.containsKey(code)) {
                 return code;
             }
         }
-        return "R" + System.currentTimeMillis() % 10000;
+        throw new IllegalStateException("NO_FREE_ROOM_CODE");
     }
 }
