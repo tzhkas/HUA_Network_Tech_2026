@@ -23,8 +23,14 @@ export default function App() {
   const [endPage, setEndPage] = useState(1)
   const [backendStatus, setBackendStatus] = useState(null)
   const [availableSets, setAvailableSets] = useState([])
-  const [clientSelection, setClientSelection] = useState({ setId: '10334', builders: 2, slot: 1 })
-  const [clientLoaded, setClientLoaded] = useState(false)
+  const [joinCode, setJoinCode] = useState('')
+  const [joinName, setJoinName] = useState('')
+  const [joinInfo, setJoinInfo] = useState(null)
+  const [joinError, setJoinError] = useState('')
+  const [createSetId, setCreateSetId] = useState('10334')
+  const [createBuilders, setCreateBuilders] = useState(2)
+  const [createdRoom, setCreatedRoom] = useState(null)
+  const [createError, setCreateError] = useState('')
   const [roomsData, setRoomsData] = useState({ totalRooms: 0, totalConnected: 0, rooms: [] })
 
   useEffect(() => {
@@ -129,6 +135,48 @@ export default function App() {
       setPdfInfo(null)
     } finally {
       setLoading(false)
+    }
+  }
+
+  async function createRoom() {
+    setCreateError('')
+    try {
+      const res = await fetch(
+        `http://localhost:8080/api/room-create?setId=${createSetId}&builders=${createBuilders}`,
+        { method: 'POST' }
+      )
+      const data = await res.json()
+      if (res.ok) {
+        setCreatedRoom(data)
+      } else {
+        setCreatedRoom(null)
+        setCreateError(data.error || 'Could not create the room.')
+      }
+    } catch (err) {
+      setCreateError('Server is offline.')
+    }
+  }
+
+  async function joinRoom() {
+    setJoinError('')
+    try {
+      const res = await fetch(
+        `http://localhost:8080/api/room-join?room=${joinCode}&name=${encodeURIComponent(joinName)}`,
+        { method: 'POST' }
+      )
+      const data = await res.json()
+      if (res.ok) {
+        setJoinInfo(data)
+      } else {
+        setJoinInfo(null)
+        setJoinError(
+          data.error === 'ROOM_NOT_FOUND' ? 'No room with this code.' :
+          data.error === 'ROOM_FULL' ? 'This room is full.' :
+          'Enter a 4-digit code and your name.'
+        )
+      }
+    } catch (err) {
+      setJoinError('Server is offline.')
     }
   }
 
@@ -242,6 +290,36 @@ export default function App() {
                   ))}
                 </div>
               )}
+
+              <section className="panel">
+                <h3>Create Room</h3>
+                <div className="manual-picker">
+                  <label>
+                    Set
+                    <select value={createSetId} onChange={e => setCreateSetId(e.target.value)}>
+                      {availableSets.length === 0 && <option value="10334">10334</option>}
+                      {availableSets.map(set => (
+                        <option key={set.setId} value={set.setId}>{set.setId} · {set.name}</option>
+                      ))}
+                    </select>
+                  </label>
+                  <label>
+                    Builders
+                    <select value={createBuilders} onChange={e => setCreateBuilders(Number(e.target.value))}>
+                      {[1, 2, 3, 4, 5].map(n => <option key={n} value={n}>{n}</option>)}
+                    </select>
+                  </label>
+                  <button className="primary-button" onClick={createRoom}>Create room</button>
+                </div>
+                {createError && <p className="viewer-error">{createError}</p>}
+                {createdRoom && (
+                  <div className="room-code-box">
+                    <span>Room code</span>
+                    <strong>{createdRoom.roomCode}</strong>
+                    <small>Share it with {createdRoom.totalBuilders} builder(s)</small>
+                  </div>
+                )}
+              </section>
 
               {roomsData.rooms.length > 0 && (
                 <section className="panel">
@@ -568,59 +646,50 @@ export default function App() {
                 <span className="badge">● Disconnected</span>
               </div>
 
-              <section className="panel">
-                <div className="manual-picker">
-                  <label>
-                    Set
-                    <input
-                      value={clientSelection.setId}
-                      onChange={e => setClientSelection({ ...clientSelection, setId: e.target.value.replace(/\D/g, '') })}
-                    />
-                  </label>
-                  <label>
-                    Builders
-                    <select
-                      value={clientSelection.builders}
-                      onChange={e => {
-                        const builders = Number(e.target.value)
-                        setClientSelection({ ...clientSelection, builders, slot: Math.min(clientSelection.slot, builders) })
-                      }}
-                    >
-                      {[1, 2, 3, 4, 5].map(n => <option key={n} value={n}>{n}</option>)}
-                    </select>
-                  </label>
-                  <label>
-                    My slot
-                    <select
-                      value={clientSelection.slot}
-                      onChange={e => setClientSelection({ ...clientSelection, slot: Number(e.target.value) })}
-                    >
-                      {Array.from({ length: clientSelection.builders }, (_, i) => i + 1).map(n => (
-                        <option key={n} value={n}>{n}</option>
-                      ))}
-                    </select>
-                  </label>
-                  <button className="primary-button" onClick={() => setClientLoaded(true)}>
-                    Load my manual
-                  </button>
-                </div>
-              </section>
-
-              {clientLoaded ? (
-                <section className="viewer panel">
-                  <ManualViewer
-                    key={`${clientSelection.setId}-${clientSelection.builders}-${clientSelection.slot}`}
-                    setId={clientSelection.setId}
-                    builders={clientSelection.builders}
-                    slot={clientSelection.slot}
-                  />
+              {!joinInfo ? (
+                <section className="panel">
+                  <h3>Join a room</h3>
+                  <div className="manual-picker">
+                    <label>
+                      Room code
+                      <input
+                        value={joinCode}
+                        maxLength={4}
+                        inputMode="numeric"
+                        placeholder="1234"
+                        onChange={e => setJoinCode(e.target.value.replace(/\D/g, ''))}
+                      />
+                    </label>
+                    <label>
+                      Your name
+                      <input
+                        value={joinName}
+                        maxLength={30}
+                        placeholder="Alice"
+                        onChange={e => setJoinName(e.target.value)}
+                      />
+                    </label>
+                    <button className="primary-button" onClick={joinRoom}>Join</button>
+                  </div>
+                  {joinError && <p className="viewer-error">{joinError}</p>}
                 </section>
               ) : (
-                <section className="viewer panel">
-                  <div className="upload-symbol">▧</div>
-                  <h2>No instructions available</h2>
-                  <p>Choose your slot and load your assigned pages from the server.</p>
-                </section>
+                <>
+                  <section className="panel">
+                    <strong>Room {joinInfo.roomCode}</strong>
+                    <small>
+                      {' '}· Slot {joinInfo.slot} · {joinInfo.role} · steps {joinInfo.startStep}–{joinInfo.endStep}
+                    </small>
+                  </section>
+                  <section className="viewer panel">
+                    <ManualViewer
+                      key={`${joinInfo.setId}-${joinInfo.totalBuilders}-${joinInfo.slot}`}
+                      setId={joinInfo.setId}
+                      builders={joinInfo.totalBuilders}
+                      slot={joinInfo.slot}
+                    />
+                  </section>
+                </>
               )}
             </>
           )}
