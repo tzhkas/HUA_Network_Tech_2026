@@ -1,16 +1,24 @@
 package gr.hua.lego.server;
 
+import com.google.gson.Gson;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpHandler;
 import com.sun.net.httpserver.HttpServer;
 import gr.hua.lego.workload.LegoSetMetadata;
+import gr.hua.lego.workload.SlotPlan;
 import gr.hua.lego.workload.WorkloadRepository;
 
 import java.io.IOException;
 import java.io.OutputStream;
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 public class DashboardServer {
 
@@ -58,6 +66,50 @@ public class DashboardServer {
             sendJsonResponse(exchange, 200, sb.toString());
         });
 
+        server.createContext("/api/rooms", exchange -> {
+            addCorsHeaders(exchange);
+            if ("OPTIONS".equalsIgnoreCase(exchange.getRequestMethod())) {
+                exchange.sendResponseHeaders(204, -1);
+                return;
+            }
+            sendJsonResponse(exchange, 200, buildRoomsJson(roomManager));
+        });
+
+        server.createContext("/api/manual", exchange -> {
+            addCorsHeaders(exchange);
+            if ("OPTIONS".equalsIgnoreCase(exchange.getRequestMethod())) {
+                exchange.sendResponseHeaders(204, -1);
+                return;
+            }
+            Map<String, String> q = parseQuery(exchange.getRequestURI().getRawQuery());
+            String setId = q.get("setId");
+            int builders;
+            int slot;
+            try {
+                builders = Integer.parseInt(q.get("builders"));
+                slot = Integer.parseInt(q.get("slot"));
+            } catch (NumberFormatException e) {
+                sendJsonResponse(exchange, 400, "{\"error\":\"BAD_PARAMS\"}");
+                return;
+            }
+            if (setId == null || !setId.matches("\\d+")
+                    || builders < 1 || builders > 5 || slot < 1 || slot > builders) {
+                sendJsonResponse(exchange, 400, "{\"error\":\"BAD_PARAMS\"}");
+                return;
+            }
+            Path pdf = Path.of("data", "preprocessed", setId, builders + "p_slot" + slot + ".pdf");
+            if (!Files.exists(pdf)) {
+                sendJsonResponse(exchange, 404, "{\"error\":\"MANUAL_NOT_FOUND\"}");
+                return;
+            }
+            byte[] bytes = Files.readAllBytes(pdf);
+            exchange.getResponseHeaders().set("Content-Type", "application/pdf");
+            exchange.sendResponseHeaders(200, bytes.length);
+            try (OutputStream os = exchange.getResponseBody()) {
+                os.write(bytes);
+            }
+        });
+
         server.setExecutor(null); // default executor
         server.start();
         System.out.println("[Web Dashboard] HTTP Monitor API listening on http://localhost:" + httpPort);
@@ -67,6 +119,68 @@ public class DashboardServer {
         if (server != null) {
             server.stop(0);
         }
+    }
+
+    /**
+     * Builds the JSON for GET /api/rooms: every active room with its builders and progress.
+     */
+    static String buildRoomsJson(RoomManager roomManager) {
+        List<Map<String, Object>> roomList = new ArrayList<>();
+        int totalConnected = 0;
+
+        List<BuildRoom> rooms = new ArrayList<>(roomManager.getAllRooms().values());
+        rooms.sort(Comparator.comparing(BuildRoom::getRoomCode));
+
+        for (BuildRoom room : rooms) {
+            List<Map<String, Object>> builders = new ArrayList<>();
+            for (int slot = 1; slot <= room.getTotalBuilders(); slot++) {
+                BuilderSession session = room.getSlot(slot);
+                if (session == null) continue;
+
+                SlotPlan plan = session.getSlotPlan();
+                int totalSteps = plan.endStep() - plan.startStep() + 1;
+                int doneSteps = session.getCurrentStep() - (plan.startStep() - 1);
+                int percent = totalSteps > 0
+                        ? Math.max(0, Math.min(100, Math.round(100f * doneSteps / totalSteps)))
+                        : 0;
+
+                Map<String, Object> builder = new LinkedHashMap<>();
+                builder.put("slot", slot);
+                builder.put("playerName", session.getPlayerName());
+                builder.put("role", plan.role());
+                builder.put("startStep", plan.startStep());
+                builder.put("endStep", plan.endStep());
+                builder.put("currentStep", session.getCurrentStep());
+                builder.put("progressPercent", percent);
+                builders.add(builder);
+            }
+
+            totalConnected += builders.size();
+
+            Map<String, Object> roomJson = new LinkedHashMap<>();
+            roomJson.put("roomCode", room.getRoomCode());
+            roomJson.put("setId", room.getSetId());
+            roomJson.put("totalBuilders", room.getTotalBuilders());
+            roomJson.put("connected", builders.size());
+            roomJson.put("builders", builders);
+            roomList.add(roomJson);
+        }
+
+        Map<String, Object> result = new LinkedHashMap<>();
+        result.put("totalRooms", roomList.size());
+        result.put("totalConnected", totalConnected);
+        result.put("rooms", roomList);
+        return new Gson().toJson(result);
+    }
+
+    private static Map<String, String> parseQuery(String rawQuery) {
+        Map<String, String> result = new LinkedHashMap<>();
+        if (rawQuery == null) return result;
+        for (String pair : rawQuery.split("&")) {
+            int eq = pair.indexOf('=');
+            if (eq > 0) result.put(pair.substring(0, eq), pair.substring(eq + 1));
+        }
+        return result;
     }
 
     private void addCorsHeaders(HttpExchange exchange) {

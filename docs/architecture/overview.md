@@ -1,35 +1,29 @@
-cat > docs/architecture/overview.md <<'EOF'
 # System Architecture
 
 ## Project
-LEGO Instruction Distribution Application
+LEGOSYNC - Collaborative Group Lego Building Application
 
 ## Architecture Style
-Client-Server
+Client-Server (protocol: LEGOSYNC/1.0, see `docs/protocol/specification.md`)
 
 ## Main Components
 
-- Server: Manages connected clients and instruction distribution.
-- Client: Receives and displays LEGO instructions.
-- Protocol: Defines the communication rules and message formats.
-- Network: Handles TCP and UDP communication.
-- Distribution: Determines which instructions are assigned to each client.
-- PDF: Handles PDF processing and page-to-image conversion.
+- Server (`server`): Manages rooms, connected clients and step progress.
+- Client (`client`): Discovers the server, joins a room and receives its PDF slice.
+- Protocol (`protocol`): Text commands and responses, with optional binary PDF payload.
+- Workload (`workload`): Pre-computed division plans for 1 to 5 builders.
+- PDF (`pdf`): Slices the instruction manual into one sub-PDF per builder slot.
+- Dashboard (`server/DashboardServer`): HTTP API used by the React frontend.
 
 ## Communication
 
-- UDP: Server discovery within the local network.
-- TCP: Reliable communication and image transfer.
+- UDP (port 9001): Server discovery within the local network.
+- TCP (port 9000): Room control, step progress and PDF slice transfer.
+- HTTP: Dashboard API for the React frontend.
 
 ## Current Design Principles
 
 - Keep the implementation simple.
-- Use explicit, deterministic distribution rules.
+- Use explicit, deterministic distribution rules (plans are pre-computed before launch).
 - Maintain independent progress for each client.
-- Transfer complete PDF pages as images.
-- Keep page navigation and animation local to each client.
-
-## Status
-
-Initial architecture proposal. Details remain subject to refinement.
-EOF
+- Transfer a pre-sliced sub-PDF to each builder.

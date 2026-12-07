@@ -4,6 +4,7 @@ import {
   getPdfInfo,
   generateThumbnails
 } from './pdf/pdfProcessor'
+import ManualViewer from './ManualViewer'
 import './App.css'
 
 export default function App() {
@@ -22,6 +23,9 @@ export default function App() {
   const [endPage, setEndPage] = useState(1)
   const [backendStatus, setBackendStatus] = useState(null)
   const [availableSets, setAvailableSets] = useState([])
+  const [clientSelection, setClientSelection] = useState({ setId: '10334', builders: 2, slot: 1 })
+  const [clientLoaded, setClientLoaded] = useState(false)
+  const [roomsData, setRoomsData] = useState({ totalRooms: 0, totalConnected: 0, rooms: [] })
 
   useEffect(() => {
     async function checkBackend() {
@@ -48,9 +52,24 @@ export default function App() {
       } catch (err) {}
     }
 
+    async function loadRooms() {
+      try {
+        const res = await fetch('http://localhost:8080/api/rooms')
+        if (res.ok) {
+          setRoomsData(await res.json())
+        }
+      } catch (err) {
+        setRoomsData({ totalRooms: 0, totalConnected: 0, rooms: [] })
+      }
+    }
+
     checkBackend()
     loadSets()
-    const timer = setInterval(checkBackend, 3000)
+    loadRooms()
+    const timer = setInterval(() => {
+      checkBackend()
+      loadRooms()
+    }, 3000)
     return () => clearInterval(timer)
   }, [])
 
@@ -224,12 +243,45 @@ export default function App() {
                 </div>
               )}
 
+              {roomsData.rooms.length > 0 && (
+                <section className="panel">
+                  <h3>Active Rooms</h3>
+                  {roomsData.rooms.map(room => (
+                    <div className="room-card" key={room.roomCode}>
+                      <div className="room-card-header">
+                        <strong>Room {room.roomCode}</strong>
+                        <span className="badge">
+                          Set {room.setId} · {room.connected}/{room.totalBuilders} builders
+                        </span>
+                      </div>
+                      {room.builders.map(builder => (
+                        <div className="builder-row" key={builder.slot}>
+                          <div className="builder-info">
+                            <strong>{builder.playerName}</strong>
+                            <small>
+                              Slot {builder.slot} · {builder.role} · step {builder.currentStep} of {builder.endStep}
+                            </small>
+                          </div>
+                          <div className="progress-track">
+                            <div
+                              className="progress-fill"
+                              style={{ width: `${builder.progressPercent}%` }}
+                            />
+                          </div>
+                          <strong>{builder.progressPercent}%</strong>
+                        </div>
+                      ))}
+                    </div>
+                  ))}
+                </section>
+              )}
+
               {wizardStep === 1 && (
                 <>
                   <div className="stats">
                     {[
-                      ['Connected devices', '0', 'Currently connected clients'],
-                      ['Active sessions', '0', 'Running sessions'],
+                      ['Connected devices', String(roomsData.totalConnected), 'Currently connected clients'],
+                      ['Active sessions', String(roomsData.totalRooms), 'Running sessions'],
                       ['PDF documents', pdfInfo ? '1' : '0', 'Available instruction files'],
                       ['Data transferred', '0 MB', 'Total transfer volume']
                     ].map(([label, value, detail]) => (
@@ -516,11 +568,60 @@ export default function App() {
                 <span className="badge">● Disconnected</span>
               </div>
 
-              <section className="viewer panel">
-                <div className="upload-symbol">▧</div>
-                <h2>No instructions available</h2>
-                <p>Connect to a LEGO server to receive your assigned pages.</p>
+              <section className="panel">
+                <div className="manual-picker">
+                  <label>
+                    Set
+                    <input
+                      value={clientSelection.setId}
+                      onChange={e => setClientSelection({ ...clientSelection, setId: e.target.value.replace(/\D/g, '') })}
+                    />
+                  </label>
+                  <label>
+                    Builders
+                    <select
+                      value={clientSelection.builders}
+                      onChange={e => {
+                        const builders = Number(e.target.value)
+                        setClientSelection({ ...clientSelection, builders, slot: Math.min(clientSelection.slot, builders) })
+                      }}
+                    >
+                      {[1, 2, 3, 4, 5].map(n => <option key={n} value={n}>{n}</option>)}
+                    </select>
+                  </label>
+                  <label>
+                    My slot
+                    <select
+                      value={clientSelection.slot}
+                      onChange={e => setClientSelection({ ...clientSelection, slot: Number(e.target.value) })}
+                    >
+                      {Array.from({ length: clientSelection.builders }, (_, i) => i + 1).map(n => (
+                        <option key={n} value={n}>{n}</option>
+                      ))}
+                    </select>
+                  </label>
+                  <button className="primary-button" onClick={() => setClientLoaded(true)}>
+                    Load my manual
+                  </button>
+                </div>
               </section>
+
+              {clientLoaded ? (
+                <section className="viewer panel">
+                  <ManualViewer
+                    key={`${clientSelection.setId}-${clientSelection.builders}-${clientSelection.slot}`}
+                    setId={clientSelection.setId}
+                    builders={clientSelection.builders}
+                    slot={clientSelection.slot}
+                  />
+                </section>
+              ) : (
+                <section className="viewer panel">
+                  <div className="upload-symbol">▧</div>
+                  <h2>No instructions available</h2>
+                  <p>Choose your slot and load your assigned pages from the server.</p>
+                </section>
+              )}
             </>
           )}
         </div>
