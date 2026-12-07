@@ -12,6 +12,8 @@ import java.io.IOException;
 import java.io.OutputStream;
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
@@ -71,6 +73,41 @@ public class DashboardServer {
                 return;
             }
             sendJsonResponse(exchange, 200, buildRoomsJson(roomManager));
+        });
+
+        server.createContext("/api/manual", exchange -> {
+            addCorsHeaders(exchange);
+            if ("OPTIONS".equalsIgnoreCase(exchange.getRequestMethod())) {
+                exchange.sendResponseHeaders(204, -1);
+                return;
+            }
+            Map<String, String> q = parseQuery(exchange.getRequestURI().getRawQuery());
+            String setId = q.get("setId");
+            int builders;
+            int slot;
+            try {
+                builders = Integer.parseInt(q.get("builders"));
+                slot = Integer.parseInt(q.get("slot"));
+            } catch (NumberFormatException e) {
+                sendJsonResponse(exchange, 400, "{\"error\":\"BAD_PARAMS\"}");
+                return;
+            }
+            if (setId == null || !setId.matches("\\d+")
+                    || builders < 1 || builders > 5 || slot < 1 || slot > builders) {
+                sendJsonResponse(exchange, 400, "{\"error\":\"BAD_PARAMS\"}");
+                return;
+            }
+            Path pdf = Path.of("data", "preprocessed", setId, builders + "p_slot" + slot + ".pdf");
+            if (!Files.exists(pdf)) {
+                sendJsonResponse(exchange, 404, "{\"error\":\"MANUAL_NOT_FOUND\"}");
+                return;
+            }
+            byte[] bytes = Files.readAllBytes(pdf);
+            exchange.getResponseHeaders().set("Content-Type", "application/pdf");
+            exchange.sendResponseHeaders(200, bytes.length);
+            try (OutputStream os = exchange.getResponseBody()) {
+                os.write(bytes);
+            }
         });
 
         server.setExecutor(null); // default executor
@@ -134,6 +171,16 @@ public class DashboardServer {
         result.put("totalConnected", totalConnected);
         result.put("rooms", roomList);
         return new Gson().toJson(result);
+    }
+
+    private static Map<String, String> parseQuery(String rawQuery) {
+        Map<String, String> result = new LinkedHashMap<>();
+        if (rawQuery == null) return result;
+        for (String pair : rawQuery.split("&")) {
+            int eq = pair.indexOf('=');
+            if (eq > 0) result.put(pair.substring(0, eq), pair.substring(eq + 1));
+        }
+        return result;
     }
 
     private void addCorsHeaders(HttpExchange exchange) {
