@@ -12,13 +12,19 @@ public class UdpDiscoveryServer implements Runnable {
     private final int port;
     private final int tcpPort;
     private final RoomManager roomManager;
+    private final ProtocolEventLog eventLog;
     private volatile boolean running = true;
     private DatagramSocket socket;
 
     public UdpDiscoveryServer(int port, int tcpPort, RoomManager roomManager) {
+        this(port, tcpPort, roomManager, null);
+    }
+
+    public UdpDiscoveryServer(int port, int tcpPort, RoomManager roomManager, ProtocolEventLog eventLog) {
         this.port = port;
         this.tcpPort = tcpPort;
         this.roomManager = roomManager;
+        this.eventLog = eventLog;
     }
 
     @Override
@@ -46,8 +52,12 @@ public class UdpDiscoveryServer implements Runnable {
                             packet.getPort()
                     );
                     socket.send(reply);
-                    System.out.printf("[UDP Discovery] Responded to %s:%d with offer: %s",
-                            packet.getAddress().getHostAddress(), packet.getPort(), response.trim());
+                    String peer = packet.getAddress().getHostAddress() + ":" + packet.getPort();
+                    System.out.printf("[UDP Discovery] Responded to %s with offer: %s%n",
+                            peer, response.trim());
+                    if (eventLog != null) {
+                        eventLog.info("UDP", peer, "DISCOVER_LEGOSYNC -> " + response.trim());
+                    }
                 }
             }
         } catch (IOException e) {

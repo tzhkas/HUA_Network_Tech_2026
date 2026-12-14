@@ -44,6 +44,11 @@ public class RoomManager {
         return rooms.get(roomCode.trim().toUpperCase());
     }
 
+    public synchronized BuildRoom removeRoom(String roomCode) {
+        if (roomCode == null) return null;
+        return rooms.remove(roomCode.trim().toUpperCase());
+    }
+
     public Map<String, BuildRoom> getAllRooms() {
         return rooms;
     }

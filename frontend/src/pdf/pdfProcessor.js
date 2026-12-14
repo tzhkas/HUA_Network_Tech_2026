@@ -93,16 +93,25 @@ export async function renderThumbnail(
 export async function generateThumbnails(
   pdfDocument,
   onProgress = () => {},
-  maxWidth = 180
+  maxWidth = 180,
+  shouldCancel = () => false
 ) {
   const thumbnails = []
 
   for (let pageNumber = 1; pageNumber <= pdfDocument.numPages; pageNumber++) {
+    if (shouldCancel()) {
+      return null
+    }
+
     const result = await renderThumbnail(
       pdfDocument,
       pageNumber,
       maxWidth
     )
+
+    if (shouldCancel()) {
+      return null
+    }
 
     thumbnails.push(result)
 

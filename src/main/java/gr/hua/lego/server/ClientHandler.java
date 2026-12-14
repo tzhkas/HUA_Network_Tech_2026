@@ -21,18 +21,25 @@ public class ClientHandler implements Runnable {
     private final RoomManager roomManager;
     private final WorkloadRepository workloadRepository;
     private final ManualStorage manualStorage;
+    private final ProtocolEventLog eventLog;
 
     public ClientHandler(Socket socket, RoomManager roomManager, WorkloadRepository workloadRepository, ManualStorage manualStorage) {
+        this(socket, roomManager, workloadRepository, manualStorage, null);
+    }
+
+    public ClientHandler(Socket socket, RoomManager roomManager, WorkloadRepository workloadRepository, ManualStorage manualStorage, ProtocolEventLog eventLog) {
         this.socket = socket;
         this.roomManager = roomManager;
         this.workloadRepository = workloadRepository;
         this.manualStorage = manualStorage;
+        this.eventLog = eventLog;
     }
 
     @Override
     public void run() {
         String clientAddress = socket.getRemoteSocketAddress().toString();
         System.out.println("[TCP Server] Client connected: " + clientAddress);
+        logInfo(clientAddress, "CONNECT");
 
         try (DataInputStream in = new DataInputStream(socket.getInputStream());
              DataOutputStream out = new DataOutputStream(socket.getOutputStream())) {
@@ -55,30 +62,44 @@ public class ClientHandler implements Runnable {
                 }
 
                 System.out.printf("[TCP Server] Received from %s: %s%n", clientAddress, cmd.rawLine());
-                handleCommand(cmd, in, out);
+                logInfo(clientAddress, "CMD " + cmd.rawLine());
+                handleCommand(cmd, clientAddress, in, out);
             }
         } catch (IOException e) {
             System.out.println("[TCP Server] Connection closed for " + clientAddress + " (" + e.getMessage() + ")");
+            logWarn(clientAddress, "CLOSED (" + e.getMessage() + ")");
         } finally {
             try {
                 if (!socket.isClosed()) socket.close();
             } catch (IOException ignored) {}
             System.out.println("[TCP Server] Client disconnected: " + clientAddress);
+            logInfo(clientAddress, "DISCONNECT");
         }
     }
 
-    private void handleCommand(LegoCommand cmd, DataInputStream in, DataOutputStream out) throws IOException {
+    private void logInfo(String source, String msg) {
+        if (eventLog != null) eventLog.info("TCP", source, msg);
+    }
+
+    private void logWarn(String source, String msg) {
+        if (eventLog != null) eventLog.warn("TCP", source, msg);
+    }
+
+    private void handleCommand(LegoCommand cmd, String clientAddress, DataInputStream in, DataOutputStream out) throws IOException {
         switch (cmd.name()) {
             case ProtocolConstants.CMD_LIST_SETS -> handleListSets(out);
-            case ProtocolConstants.CMD_CREATE_ROOM -> handleCreateRoom(cmd, out);
-            case ProtocolConstants.CMD_JOIN -> handleJoin(cmd, out);
-            case ProtocolConstants.CMD_STEP_DONE -> handleStepDone(cmd, out);
+            case ProtocolConstants.CMD_CREATE_ROOM -> handleCreateRoom(cmd, clientAddress, out);
+            case ProtocolConstants.CMD_JOIN -> handleJoin(cmd, clientAddress, out);
+            case ProtocolConstants.CMD_STEP_DONE -> handleStepDone(cmd, clientAddress, out);
             case ProtocolConstants.CMD_ROOM_STATUS -> handleRoomStatus(cmd, out);
             case ProtocolConstants.CMD_QUIT -> {
                 ProtocolStream.writeLine(out, "200 BYE");
                 socket.close();
             }
-            default -> ProtocolStream.writeLine(out, "400 UNKNOWN_COMMAND " + cmd.name());
+            default -> {
+                ProtocolStream.writeLine(out, "400 UNKNOWN_COMMAND " + cmd.name());
+                logWarn(clientAddress, "400 UNKNOWN_COMMAND " + cmd.name());
+            }
         }
     }
 
@@ -92,7 +113,7 @@ public class ClientHandler implements Runnable {
         }
     }
 
-    private void handleCreateRoom(LegoCommand cmd, DataOutputStream out) throws IOException {
+    private void handleCreateRoom(LegoCommand cmd, String clientAddress, DataOutputStream out) throws IOException {
         if (cmd.arguments().length < 2) {
             ProtocolStream.writeLine(out, "400 BAD_REQUEST Usage: CREATE_ROOM <set_id> <num_builders>");
             return;
@@ -104,16 +125,19 @@ public class ClientHandler implements Runnable {
             numBuilders = Integer.parseInt(cmd.arguments()[1]);
         } catch (NumberFormatException e) {
             ProtocolStream.writeLine(out, "400 INVALID_PLAYER_COUNT Number expected");
+            logWarn(clientAddress, "400 INVALID_PLAYER_COUNT");
             return;
         }
 
         if (numBuilders < 1 || numBuilders > 5) {
             ProtocolStream.writeLine(out, "400 INVALID_PLAYER_COUNT Must be between 1 and 5");
+            logWarn(clientAddress, "400 INVALID_PLAYER_COUNT (" + numBuilders + ")");
             return;
         }
 
         if (workloadRepository.getSet(setId) == null) {
             ProtocolStream.writeLine(out, "404 SET_NOT_FOUND Set " + setId + " does not exist");
+            logWarn(clientAddress, "404 SET_NOT_FOUND (" + setId + ")");
             return;
         }
 
@@ -126,12 +150,14 @@ public class ClientHandler implements Runnable {
                     room.getRoomCode(), setId, numBuilders));
             System.out.printf("[RoomManager] Room created: %s for %d builders on Set %s (manuals prepared)%n",
                     room.getRoomCode(), numBuilders, setId);
+            logInfo(clientAddress, "201 CREATED ROOM=" + room.getRoomCode() + " SET=" + setId + " BUILDERS=" + numBuilders);
         } catch (Exception e) {
             ProtocolStream.writeLine(out, "400 BAD_REQUEST " + e.getMessage());
+            logWarn(clientAddress, "400 BAD_REQUEST " + e.getMessage());
         }
     }
 
-    private void handleJoin(LegoCommand cmd, DataOutputStream out) throws IOException {
+    private void handleJoin(LegoCommand cmd, String clientAddress, DataOutputStream out) throws IOException {
         if (cmd.arguments().length < 2) {
             ProtocolStream.writeLine(out, "400 BAD_REQUEST Usage: JOIN <room_code> <player_name>");
             return;
@@ -143,12 +169,14 @@ public class ClientHandler implements Runnable {
         BuildRoom room = roomManager.getRoom(roomCode);
         if (room == null) {
             ProtocolStream.writeLine(out, "404 ROOM_NOT_FOUND Room " + roomCode + " does not exist");
+            logWarn(clientAddress, "404 ROOM_NOT_FOUND (" + roomCode + ")");
             return;
         }
 
         BuilderSession session = room.join(playerName);
         if (session == null) {
             ProtocolStream.writeLine(out, "409 ROOM_FULL Room " + roomCode + " is already at maximum capacity");
+            logWarn(clientAddress, "409 ROOM_FULL (" + roomCode + ")");
             return;
         }
 
@@ -173,9 +201,11 @@ public class ClientHandler implements Runnable {
 
         System.out.printf("[TCP Server] Player '%s' assigned Slot %d (%s) in Room %s. Streamed %d bytes PDF.%n",
                 playerName, plan.slot(), plan.role(), roomCode, pdfBytes.length);
+        logInfo(clientAddress, String.format("200 ASSIGNED '%s' Slot %d Room %s (%d bytes PDF)",
+                playerName, plan.slot(), roomCode, pdfBytes.length));
     }
 
-    private void handleStepDone(LegoCommand cmd, DataOutputStream out) throws IOException {
+    private void handleStepDone(LegoCommand cmd, String clientAddress, DataOutputStream out) throws IOException {
         if (cmd.arguments().length < 3) {
             ProtocolStream.writeLine(out, "400 BAD_REQUEST Usage: STEP_DONE <room_code> <slot> <step_num>");
             return;
@@ -195,6 +225,7 @@ public class ClientHandler implements Runnable {
         BuildRoom room = roomManager.getRoom(roomCode);
         if (room == null) {
             ProtocolStream.writeLine(out, "404 ROOM_NOT_FOUND Room " + roomCode);
+            logWarn(clientAddress, "404 ROOM_NOT_FOUND (" + roomCode + ")");
             return;
         }
 
@@ -202,10 +233,10 @@ public class ClientHandler implements Runnable {
         if ("OK".equals(result)) {
             ProtocolStream.writeLine(out, String.format("200 ACK_STEP SLOT=%d STEP=%d", slot, stepNum));
             System.out.printf("[Room %s] Slot %d completed Step %d.%n", roomCode, slot, stepNum);
-        } else if (result.startsWith("BLOCKED:")) {
-            ProtocolStream.writeLine(out, "400 " + result);
+            logInfo(clientAddress, String.format("200 ACK_STEP Room %s Slot %d Step %d", roomCode, slot, stepNum));
         } else {
             ProtocolStream.writeLine(out, "400 " + result);
+            logWarn(clientAddress, String.format("400 %s (Room %s Slot %d Step %d)", result, roomCode, slot, stepNum));
         }
     }
 

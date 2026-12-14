@@ -16,6 +16,7 @@ This Wireshark dissector decodes and labels all `LEGOSYNC/1.0` traffic on TCP po
 ### On Windows:
 1. Copy `legosync.lua` to `%APPDATA%\Wireshark\plugins\`:
    ```powershell
+   New-Item -ItemType Directory -Force -Path "$env:APPDATA\Wireshark\plugins" | Out-Null
    Copy-Item wireshark\legosync.lua "$env:APPDATA\Wireshark\plugins\"
    ```
 2. Restart Wireshark or press `Ctrl + Shift + L`.
