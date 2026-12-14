@@ -6,48 +6,57 @@
 ---
 
 ## Architecture Overview
-- **Protocol:** `LEGOSYNC/1.0`
+- **Protocol:** `LEGOSYNC/1.0` (see [docs/protocol/specification.md](docs/protocol/specification.md))
 - **Transport:**
-  - **UDP Port 9001:** Zero-configuration LAN discovery (`DISCOVER_LEGOSYNC` $\rightarrow$ `OFFER_LEGOSYNC`).
+  - **UDP Port 9001:** Zero-configuration LAN discovery (`DISCOVER_LEGOSYNC` -> `OFFER_LEGOSYNC`).
   - **TCP Port 9000:** Session management, real-time step dependency unlocking, and binary PDF manual streaming.
-- **Offline AI Manual Pre-Processing:** Instruction manuals for all builder scenarios (1 to 5 players) are pre-sliced and pre-cached into `data/preprocessed/` **before the game launches**, ensuring instantaneous transfers and 0% CPU latency during live multi-user demos.
+- **HTTP Port 8080:** JSON API for the React dashboard (`/api/status`, `/api/sets`, `/api/rooms`, `/api/room-create`, `/api/room-join`, `/api/manual`).
+- **Pre-computed workload plans:** the division of a manual between 1 to 5 builders (steps, pages, dependencies) is computed **offline, before launch**, and stored in `data/<set_id>_plans.json`. The server does not use AI at runtime.
+- **Pre-sliced manuals:** the sub-PDFs for every scenario live in `data/preprocessed/<set_id>/` (`<N>p_slot<K>.pdf`).
+- **Rooms:** the Master creates a room and gets a **4-digit code** (e.g. `4821`). Builders join with that code and receive their sub-PDF.
 - **Bonus Feature:** Custom Wireshark Lua Dissector (`wireshark/legosync.lua`).
 
 ---
 
-## Quick Start Guide
+## Requirements
+Java 21, Maven, Node.js (for the React dashboard).
 
-### 1. Offline Pre-Processing (Executed once before game launch)
-Pre-slices all PDF instruction manuals for 1, 2, 3, 4, and 5 players:
+## Quick Start
+
+### 1. Pre-process manuals (once, only if `data/preprocessed/` is missing)
 ```bash
-# Compile project
 mvn compile
-
-# Run pre-processor
-mvn exec:java -Dexec.mainClass="gr.hua.lego.pdf.ManualPreProcessor"
+mvn exec:java -Dexec.mainClass=gr.hua.lego.Main -Dexec.args="preprocess"
 ```
-*(All sub-manuals are saved into `data/preprocessed/<set_id>/`)*
 
-### 2. Launch Server (Master Laptop / MacBook)
+### 2. Start the server (TCP 9000, UDP 9001, HTTP 8080)
 ```bash
-mvn exec:java -Dexec.mainClass="gr.hua.lego.server.LegoSyncServer"
+mvn -q compile exec:java -Dexec.mainClass=gr.hua.lego.Main -Dexec.args="server"
 ```
-Listens on TCP port 9000 and UDP port 9001.
+In IntelliJ: run `gr.hua.lego.Main` with Program arguments `server`.
 
-### 3. Launch Client (Builders / Master CLI)
+### 3. Start the React dashboard
 ```bash
-mvn exec:java -Dexec.mainClass="gr.hua.lego.client.LegoSyncClient"
+cd frontend
+npm install
+npm run dev -- --host
 ```
-1. Discovers the server automatically via UDP broadcast.
-2. Master creates room and selects number of builders ($1 \le N \le 5$).
-3. Builders join with Room Code, instantly receive their pre-sliced sub-PDF, and report `STEP_DONE` progress.
+Open the printed address (e.g. `http://localhost:5173`). To join from another device on the same network, open `http://<server-ip>:5173` there. The page talks to the server on the same host, port 8080.
 
-### 4. Running Integration Tests
+- **Server page:** *Create Room* shows the 4-digit room code; *Active Rooms* shows every builder and their progress.
+- **Client page:** enter the room code and a name; the builder gets the next free slot and their sub-PDF.
+
+### 4. Command-line client (optional)
 ```bash
-mvn test-compile
-java -cp "target/classes:target/test-classes:..." gr.hua.lego.TestRunner
+mvn -q compile exec:java -Dexec.mainClass=gr.hua.lego.Main -Dexec.args="client"
+```
+Menu: list sets, create room, join, report `STEP_DONE`, room status, quit.
+
+### 5. Tests
+```bash
+mvn test
 ```
 
-### 5. Wireshark Dissector
-Copy `wireshark/legosync.lua` to your Wireshark plugins directory to decode packets with label `LEGOSYNC`.
+### 6. Wireshark Dissector
+Copy `wireshark/legosync.lua` to your Wireshark plugins directory and filter with `legosync`.
 See [wireshark/README.md](wireshark/README.md) for details.
