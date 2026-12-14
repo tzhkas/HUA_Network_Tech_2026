@@ -7,5 +7,21 @@
     "totalPages": 200,
     "pdfFile": "10334.pdf",
     "plansFile": "10334_plans.json"
+  },
+  {
+    "setId": "40680",
+    "name": "Flower Store",
+    "totalBags": 4,
+    "totalSteps": 73,
+    "totalPages": 84,
+    "pdfFile": "40680.pdf"
+  },
+  {
+    "setId": "76470",
+    "name": "Enchanted Flying Ford Anglia",
+    "totalBags": 7,
+    "totalSteps": 270,
+    "totalPages": 204,
+    "pdfFile": "76470.pdf"
   }
 ]

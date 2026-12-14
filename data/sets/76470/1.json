@@ -1,0 +1,16 @@
+{
+  "builderCount": 1,
+  "description": "Solo sequential build completing all 7 bags of the Enchanted Flying Ford Anglia from lower chassis and steering through cabin interior, engine bay, doors, roof, and final wheels/luggage.",
+  "slots": [
+    {
+      "slot": 1,
+      "role": "Master Vehicle Builder",
+      "assignedBags": [1, 2, 3, 4, 5, 6, 7],
+      "startStep": 1,
+      "endStep": 270,
+      "startPage": 5,
+      "endPage": 192,
+      "dependencies": []
+    }
+  ]
+}

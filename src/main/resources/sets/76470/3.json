@@ -1,0 +1,50 @@
+{
+  "builderCount": 3,
+  "description": "Three-builder division separating the lower chassis and interior cabin (Bags 1-3), engine bay and side bodywork/doors (Bags 4-5), and roof frame, wheels, bumpers, and luggage (Bags 6-7).",
+  "slots": [
+    {
+      "slot": 1,
+      "role": "Lower Chassis, Steering & Interior Cabin",
+      "assignedBags": [1, 2, 3],
+      "startStep": 1,
+      "endStep": 99,
+      "startPage": 5,
+      "endPage": 75,
+      "dependencies": []
+    },
+    {
+      "slot": 2,
+      "role": "Engine Bay, Front Hood, Side Doors & Fenders",
+      "assignedBags": [4, 5],
+      "startStep": 100,
+      "endStep": 187,
+      "startPage": 76,
+      "endPage": 131,
+      "dependencies": [
+        {
+          "dependsOnSlot": 1,
+          "dependsOnStep": 99,
+          "unlocksAtStep": 100,
+          "instructionMessage": "Wait for Builder 1 to finish the lower chassis and cabin interior (Step 99) before building the engine bay and side doors at Step 100."
+        }
+      ]
+    },
+    {
+      "slot": 3,
+      "role": "Roof Frame, Windshield, Wheels, Bumpers & Luggage",
+      "assignedBags": [6, 7],
+      "startStep": 188,
+      "endStep": 270,
+      "startPage": 132,
+      "endPage": 192,
+      "dependencies": [
+        {
+          "dependsOnSlot": 2,
+          "dependsOnStep": 187,
+          "unlocksAtStep": 188,
+          "instructionMessage": "Wait for Builder 2 to finish the side doors and body panels (Step 187) before mounting the roof frame, wheels, and final trim at Step 188."
+        }
+      ]
+    }
+  ]
+}

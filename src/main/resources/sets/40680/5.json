@@ -1,0 +1,83 @@
+{
+  "builderCount": 5,
+  "description": "Five-builder division splitting the Flower Store into baseplate & shop walls (Bag 1), storefront & awning (Bag 2), lower second floor (Bag 3 part A), upper second floor & balcony (Bag 3 part B), and roof & rooftop garden (Bag 4).",
+  "slots": [
+    {
+      "slot": 1,
+      "role": "Baseplate & Shop Walls",
+      "assignedBags": [1],
+      "startStep": 1,
+      "endStep": 25,
+      "startPage": 3,
+      "endPage": 27,
+      "dependencies": []
+    },
+    {
+      "slot": 2,
+      "role": "Storefront Windows & Flower Counter",
+      "assignedBags": [2],
+      "startStep": 26,
+      "endStep": 40,
+      "startPage": 28,
+      "endPage": 43,
+      "dependencies": [
+        {
+          "dependsOnSlot": 1,
+          "dependsOnStep": 25,
+          "unlocksAtStep": 26,
+          "instructionMessage": "Wait for Builder 1 to complete the ground-floor base (Step 25) before building the storefront at Step 26."
+        }
+      ]
+    },
+    {
+      "slot": 3,
+      "role": "Second Floor Base & Interior",
+      "assignedBags": [3],
+      "startStep": 41,
+      "endStep": 51,
+      "startPage": 44,
+      "endPage": 53,
+      "dependencies": []
+    },
+    {
+      "slot": 4,
+      "role": "Second Floor Walls & Balcony",
+      "assignedBags": [3],
+      "startStep": 52,
+      "endStep": 62,
+      "startPage": 54,
+      "endPage": 64,
+      "dependencies": [
+        {
+          "dependsOnSlot": 3,
+          "dependsOnStep": 51,
+          "unlocksAtStep": 52,
+          "instructionMessage": "Wait for Builder 3 to finish the second-floor base (Step 51) before building the upper walls at Step 52."
+        }
+      ]
+    },
+    {
+      "slot": 5,
+      "role": "Roofline, Signage & Final Stacking",
+      "assignedBags": [4],
+      "startStep": 63,
+      "endStep": 73,
+      "startPage": 65,
+      "endPage": 80,
+      "dependencies": [
+        {
+          "dependsOnSlot": 4,
+          "dependsOnStep": 62,
+          "unlocksAtStep": 63,
+          "instructionMessage": "Wait for Builder 4 to complete the second-floor walls (Step 62) before adding the roof at Step 63."
+        },
+        {
+          "dependsOnSlot": 2,
+          "dependsOnStep": 40,
+          "unlocksAtStep": 71,
+          "instructionMessage": "Wait for Builder 2 to complete the ground floor (Step 40) before stacking the floors at Step 71."
+        }
+      ]
+    }
+  ]
+}

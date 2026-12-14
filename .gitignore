@@ -23,3 +23,7 @@ frontend/dist/
 .project
 .settings/
 .vscode/
+
+# Large official LEGO master PDF manuals & generated slice caches (stored locally; fallback PDFs auto-generated on fresh clone)
+data/sets/*/*.pdf
+data/preprocessed/

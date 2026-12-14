@@ -1,0 +1,16 @@
+{
+  "builderCount": 1,
+  "description": "Solo sequential build completing all 4 bags of the Flower Store from the ground floor shop and storefront awning through the second-floor apartment and rooftop garden.",
+  "slots": [
+    {
+      "slot": 1,
+      "role": "Master Boutique Builder",
+      "assignedBags": [1, 2, 3, 4],
+      "startStep": 1,
+      "endStep": 73,
+      "startPage": 3,
+      "endPage": 80,
+      "dependencies": []
+    }
+  ]
+}

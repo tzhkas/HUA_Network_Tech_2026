@@ -1,0 +1,67 @@
+{
+  "builderCount": 4,
+  "description": "Four-builder modular split across base chassis & steering (Bags 1-2), interior cabin & engine bay (Bags 3-4), doors & side fenders (Bag 5), and roof, wheels & final details (Bags 6-7).",
+  "slots": [
+    {
+      "slot": 1,
+      "role": "Base Chassis, Trunk & Steering Mechanism",
+      "assignedBags": [1, 2],
+      "startStep": 1,
+      "endStep": 58,
+      "startPage": 5,
+      "endPage": 49,
+      "dependencies": []
+    },
+    {
+      "slot": 2,
+      "role": "Cabin Interior, Dashboard & Engine Bay",
+      "assignedBags": [3, 4],
+      "startStep": 59,
+      "endStep": 128,
+      "startPage": 50,
+      "endPage": 95,
+      "dependencies": [
+        {
+          "dependsOnSlot": 1,
+          "dependsOnStep": 58,
+          "unlocksAtStep": 59,
+          "instructionMessage": "Wait for Builder 1 to complete the base chassis and steering mechanism (Step 58) before installing the cabin interior at Step 59."
+        }
+      ]
+    },
+    {
+      "slot": 3,
+      "role": "Side Doors, Fenders & Rear Tailfins",
+      "assignedBags": [5],
+      "startStep": 129,
+      "endStep": 187,
+      "startPage": 96,
+      "endPage": 131,
+      "dependencies": [
+        {
+          "dependsOnSlot": 2,
+          "dependsOnStep": 128,
+          "unlocksAtStep": 129,
+          "instructionMessage": "Wait for Builder 2 to complete the interior and engine bay (Step 128) before attaching the doors and side bodywork at Step 129."
+        }
+      ]
+    },
+    {
+      "slot": 4,
+      "role": "Windshield, Roof, Wheels, Bumpers & Luggage",
+      "assignedBags": [6, 7],
+      "startStep": 188,
+      "endStep": 270,
+      "startPage": 132,
+      "endPage": 192,
+      "dependencies": [
+        {
+          "dependsOnSlot": 3,
+          "dependsOnStep": 187,
+          "unlocksAtStep": 188,
+          "instructionMessage": "Wait for Builder 3 to attach the side doors and fenders (Step 187) before mounting the roof and finishing assembly at Step 188."
+        }
+      ]
+    }
+  ]
+}

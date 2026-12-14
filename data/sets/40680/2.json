@@ -1,0 +1,33 @@
+{
+  "builderCount": 2,
+  "description": "Two-builder split dividing the ground-floor flower shop & storefront (Bags 1-2) from the modular upper floor & rooftop terrace (Bags 3-4).",
+  "slots": [
+    {
+      "slot": 1,
+      "role": "Ground Floor Shop & Storefront Awning",
+      "assignedBags": [1, 2],
+      "startStep": 1,
+      "endStep": 40,
+      "startPage": 3,
+      "endPage": 43,
+      "dependencies": []
+    },
+    {
+      "slot": 2,
+      "role": "Second Floor Apartment, Roof & Rooftop Flowers",
+      "assignedBags": [3, 4],
+      "startStep": 41,
+      "endStep": 73,
+      "startPage": 44,
+      "endPage": 80,
+      "dependencies": [
+        {
+          "dependsOnSlot": 1,
+          "dependsOnStep": 40,
+          "unlocksAtStep": 71,
+          "instructionMessage": "Build the removable upper floor and roof in parallel (Steps 41-70), then wait for Builder 1 to finish the ground floor (Step 40) before stacking them together at Step 71."
+        }
+      ]
+    }
+  ]
+}

@@ -23,25 +23,32 @@ public class PdfManualSlicer {
     public static byte[] slicePages(Path pdfPath, int startPage, int endPage, String titleInfo) throws IOException {
         File file = pdfPath.toFile();
         if (file.exists() && file.length() > 0) {
-            try (PDDocument sourceDoc = Loader.loadPDF(file);
-                 PDDocument slicedDoc = new PDDocument()) {
-
-                int totalPages = sourceDoc.getNumberOfPages();
-                int effectiveStart = Math.max(1, startPage);
-                int effectiveEnd = Math.min(totalPages, endPage);
-
-                for (int pageNum = effectiveStart; pageNum <= effectiveEnd; pageNum++) {
-                    PDPage page = sourceDoc.getPage(pageNum - 1);
-                    slicedDoc.addPage(page);
-                }
-
-                ByteArrayOutputStream baos = new ByteArrayOutputStream();
-                slicedDoc.save(baos);
-                return baos.toByteArray();
+            try (PDDocument sourceDoc = Loader.loadPDF(file)) {
+                return slicePages(sourceDoc, startPage, endPage);
             }
         } else {
             // Synthesized fallback sub-PDF for demo/testing when master manual is absent
             return generateMockManual(startPage, endPage, titleInfo);
+        }
+    }
+
+    /**
+     * Slices a 1-based page range [startPage, endPage] from an already-loaded PDDocument.
+     */
+    public static byte[] slicePages(PDDocument sourceDoc, int startPage, int endPage) throws IOException {
+        try (PDDocument slicedDoc = new PDDocument()) {
+            int totalPages = sourceDoc.getNumberOfPages();
+            int effectiveStart = Math.max(1, startPage);
+            int effectiveEnd = Math.min(totalPages, endPage);
+
+            for (int pageNum = effectiveStart; pageNum <= effectiveEnd; pageNum++) {
+                PDPage page = sourceDoc.getPage(pageNum - 1);
+                slicedDoc.importPage(page);
+            }
+
+            ByteArrayOutputStream baos = new ByteArrayOutputStream();
+            slicedDoc.save(baos);
+            return baos.toByteArray();
         }
     }
 

@@ -1,0 +1,50 @@
+{
+  "builderCount": 3,
+  "description": "Three-builder split across the ground floor foundation (Bag 1), storefront & interior details (Bag 2), and upper floor & roof terrace (Bags 3-4).",
+  "slots": [
+    {
+      "slot": 1,
+      "role": "Baseplate & Ground Floor Foundation",
+      "assignedBags": [1],
+      "startStep": 1,
+      "endStep": 25,
+      "startPage": 3,
+      "endPage": 27,
+      "dependencies": []
+    },
+    {
+      "slot": 2,
+      "role": "Storefront Windows, Awning & Floral Counter",
+      "assignedBags": [2],
+      "startStep": 26,
+      "endStep": 40,
+      "startPage": 28,
+      "endPage": 43,
+      "dependencies": [
+        {
+          "dependsOnSlot": 1,
+          "dependsOnStep": 25,
+          "unlocksAtStep": 26,
+          "instructionMessage": "Wait for Builder 1 to finish the ground-floor walls and base (Step 25) before mounting the storefront awning and displays at Step 26."
+        }
+      ]
+    },
+    {
+      "slot": 3,
+      "role": "Upper Floor Apartment & Rooftop Garden",
+      "assignedBags": [3, 4],
+      "startStep": 41,
+      "endStep": 73,
+      "startPage": 44,
+      "endPage": 80,
+      "dependencies": [
+        {
+          "dependsOnSlot": 2,
+          "dependsOnStep": 40,
+          "unlocksAtStep": 71,
+          "instructionMessage": "Build the upper floor and roof in parallel (Steps 41-70), then wait for Builder 2 to complete the ground floor (Step 40) before stacking at Step 71."
+        }
+      ]
+    }
+  ]
+}

@@ -57,30 +57,31 @@ public class ManualPreProcessor {
             Map<String, ScenarioPlan> scenarios = plan.scenarios();
             if (scenarios == null) continue;
 
-            for (int players = 1; players <= 5; players++) {
-                ScenarioPlan scenario = scenarios.get(String.valueOf(players));
-                if (scenario == null) continue;
+            try (org.apache.pdfbox.pdmodel.PDDocument sourceDoc = hasMasterPdf
+                    ? org.apache.pdfbox.Loader.loadPDF(masterPdf.toFile())
+                    : null) {
+                for (int players = 1; players <= 5; players++) {
+                    ScenarioPlan scenario = scenarios.get(String.valueOf(players));
+                    if (scenario == null) continue;
 
-                System.out.printf("  --> Generating pre-sliced manuals for scenario: %d Players ('%s')%n",
-                        players, scenario.description());
+                    System.out.printf("  --> Generating pre-sliced manuals for scenario: %d Players ('%s')%n",
+                            players, scenario.description());
 
-                for (SlotPlan slot : scenario.slots()) {
-                    String fileName = String.format("%dp_slot%d.pdf", players, slot.slot());
-                    Path outputFile = setOutputDir.resolve(fileName);
+                    for (SlotPlan slot : scenario.slots()) {
+                        String fileName = String.format("%dp_slot%d.pdf", players, slot.slot());
+                        Path outputFile = setOutputDir.resolve(fileName);
 
-                    String titleInfo = String.format("Set %s: %s | Player %d/%d (%s) | Steps %d-%d",
-                            setId, setMeta.name(), slot.slot(), players, slot.role(), slot.startStep(), slot.endStep());
+                        String titleInfo = String.format("Set %s: %s | Player %d/%d (%s) | Steps %d-%d",
+                                setId, setMeta.name(), slot.slot(), players, slot.role(), slot.startStep(), slot.endStep());
 
-                    byte[] slicedBytes = PdfManualSlicer.slicePages(
-                            masterPdf,
-                            slot.startPage(),
-                            slot.endPage(),
-                            titleInfo
-                    );
+                        byte[] slicedBytes = sourceDoc != null
+                                ? PdfManualSlicer.slicePages(sourceDoc, slot.startPage(), slot.endPage())
+                                : PdfManualSlicer.generateMockManual(slot.startPage(), slot.endPage(), titleInfo);
 
-                    Files.write(outputFile, slicedBytes);
-                    System.out.printf("      [SAVED] %s (Pages %d-%d, %d bytes)%n",
-                            fileName, slot.startPage(), slot.endPage(), slicedBytes.length);
+                        Files.write(outputFile, slicedBytes);
+                        System.out.printf("      [SAVED] %s (Pages %d-%d, %d bytes)%n",
+                                fileName, slot.startPage(), slot.endPage(), slicedBytes.length);
+                    }
                 }
             }
         }

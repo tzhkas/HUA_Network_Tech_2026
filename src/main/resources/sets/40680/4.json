@@ -1,0 +1,66 @@
+{
+  "builderCount": 4,
+  "description": "Four-builder split assigning one complete bag per builder across foundation (Bag 1), storefront (Bag 2), upper floor (Bag 3), and roof & rooftop garden (Bag 4).",
+  "slots": [
+    {
+      "slot": 1,
+      "role": "Baseplate & Ground Floor Structure",
+      "assignedBags": [1],
+      "startStep": 1,
+      "endStep": 25,
+      "startPage": 3,
+      "endPage": 27,
+      "dependencies": []
+    },
+    {
+      "slot": 2,
+      "role": "Storefront Windows & Flower Displays",
+      "assignedBags": [2],
+      "startStep": 26,
+      "endStep": 40,
+      "startPage": 28,
+      "endPage": 43,
+      "dependencies": [
+        {
+          "dependsOnSlot": 1,
+          "dependsOnStep": 25,
+          "unlocksAtStep": 26,
+          "instructionMessage": "Wait for Builder 1 to complete the base structure (Step 25) before adding the storefront at Step 26."
+        }
+      ]
+    },
+    {
+      "slot": 3,
+      "role": "Second Floor Apartment & Balcony",
+      "assignedBags": [3],
+      "startStep": 41,
+      "endStep": 62,
+      "startPage": 44,
+      "endPage": 64,
+      "dependencies": []
+    },
+    {
+      "slot": 4,
+      "role": "Roofline, Signage & Final Assembly",
+      "assignedBags": [4],
+      "startStep": 63,
+      "endStep": 73,
+      "startPage": 65,
+      "endPage": 80,
+      "dependencies": [
+        {
+          "dependsOnSlot": 3,
+          "dependsOnStep": 62,
+          "unlocksAtStep": 63,
+          "instructionMessage": "Wait for Builder 3 to complete the second-floor walls (Step 62) before attaching the roof at Step 63."
+        },
+        {
+          "dependsOnSlot": 2,
+          "dependsOnStep": 40,
+          "unlocksAtStep": 71,
+          "instructionMessage": "Wait for Builder 2 to complete the ground floor (Step 40) before stacking the upper floor on top at Step 71."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "builderCount": 2,
+  "description": "Two-builder split dividing the core chassis, steering, cabin interior, and engine bay (Bags 1-4) from the side bodywork, doors, roof, wheels, and luggage (Bags 5-7).",
+  "slots": [
+    {
+      "slot": 1,
+      "role": "Chassis, Steering Mechanics, Interior Cabin & Engine Bay",
+      "assignedBags": [1, 2, 3, 4],
+      "startStep": 1,
+      "endStep": 128,
+      "startPage": 5,
+      "endPage": 95,
+      "dependencies": []
+    },
+    {
+      "slot": 2,
+      "role": "Doors, Side Fenders, Roof Frame, Wheels & Final Details",
+      "assignedBags": [5, 6, 7],
+      "startStep": 129,
+      "endStep": 270,
+      "startPage": 96,
+      "endPage": 192,
+      "dependencies": [
+        {
+          "dependsOnSlot": 1,
+          "dependsOnStep": 128,
+          "unlocksAtStep": 129,
+          "instructionMessage": "Wait for Builder 1 to complete the chassis, cabin interior, and engine bay (Step 128) before mounting the doors, side panels, and roof starting at Step 129."
+        }
+      ]
+    }
+  ]
+}

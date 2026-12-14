@@ -1,0 +1,84 @@
+{
+  "builderCount": 5,
+  "description": "Five-builder division across chassis & steering (Bags 1-2), cabin interior & engine bay (Bags 3-4), doors & fenders (Bag 5), windshield & roof (Bag 6), and wheels, bumpers & final details (Bag 7).",
+  "slots": [
+    {
+      "slot": 1,
+      "role": "Base Chassis, Trunk & Steering Mechanism",
+      "assignedBags": [1, 2],
+      "startStep": 1,
+      "endStep": 58,
+      "startPage": 5,
+      "endPage": 49,
+      "dependencies": []
+    },
+    {
+      "slot": 2,
+      "role": "Cabin Interior, Seats & Engine Bay",
+      "assignedBags": [3, 4],
+      "startStep": 59,
+      "endStep": 128,
+      "startPage": 50,
+      "endPage": 95,
+      "dependencies": [
+        {
+          "dependsOnSlot": 1,
+          "dependsOnStep": 58,
+          "unlocksAtStep": 59,
+          "instructionMessage": "Wait for Builder 1 to finish the base chassis and steering (Step 58) before installing the interior and engine bay at Step 59."
+        }
+      ]
+    },
+    {
+      "slot": 3,
+      "role": "Side Doors, Fenders & Rear Tailfins",
+      "assignedBags": [5],
+      "startStep": 129,
+      "endStep": 187,
+      "startPage": 96,
+      "endPage": 131,
+      "dependencies": [
+        {
+          "dependsOnSlot": 2,
+          "dependsOnStep": 128,
+          "unlocksAtStep": 129,
+          "instructionMessage": "Wait for Builder 2 to finish the cabin and engine bay (Step 128) before attaching the doors and fenders at Step 129."
+        }
+      ]
+    },
+    {
+      "slot": 4,
+      "role": "Windshield, Windows & Roof Assembly",
+      "assignedBags": [6],
+      "startStep": 188,
+      "endStep": 218,
+      "startPage": 132,
+      "endPage": 166,
+      "dependencies": [
+        {
+          "dependsOnSlot": 3,
+          "dependsOnStep": 187,
+          "unlocksAtStep": 188,
+          "instructionMessage": "Wait for Builder 3 to finish the side doors and body panels (Step 187) before mounting the windshield and roof at Step 188."
+        }
+      ]
+    },
+    {
+      "slot": 5,
+      "role": "Wheels, Bumpers, Luggage & Final Trim",
+      "assignedBags": [7],
+      "startStep": 219,
+      "endStep": 270,
+      "startPage": 167,
+      "endPage": 192,
+      "dependencies": [
+        {
+          "dependsOnSlot": 4,
+          "dependsOnStep": 218,
+          "unlocksAtStep": 219,
+          "instructionMessage": "Wait for Builder 4 to complete the roof assembly (Step 218) before finishing wheels, bumpers, and final trim at Step 219."
+        }
+      ]
+    }
+  ]
+}
