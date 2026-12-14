@@ -41,11 +41,14 @@ public class TestRunner {
     }
 
     public static void startServer() throws Exception {
-        server = new LegoSyncServer(TEST_TCP_PORT, TEST_UDP_PORT, Path.of("data"));
+        server = new LegoSyncServer(TEST_TCP_PORT, TEST_UDP_PORT, 0, Path.of("data"));
         serverThread = new Thread(() -> {
             try {
                 server.start();
-            } catch (IOException ignored) {}
+            } catch (Throwable t) {
+                System.err.println("[TestServer] Server error: " + t.getMessage());
+                t.printStackTrace();
+            }
         });
         serverThread.setDaemon(true);
         serverThread.start();

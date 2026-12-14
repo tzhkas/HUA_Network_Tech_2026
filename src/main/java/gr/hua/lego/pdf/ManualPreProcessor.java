@@ -50,7 +50,7 @@ public class ManualPreProcessor {
             Path setOutputDir = preprocessedDir.resolve(setId);
             Files.createDirectories(setOutputDir);
 
-            Path masterPdf = dataDir.resolve(setMeta.pdfFile() != null ? setMeta.pdfFile() : (setId + ".pdf"));
+            Path masterPdf = repository.getMasterPdfPath(setId);
             boolean hasMasterPdf = Files.exists(masterPdf);
             System.out.println("  Master manual source: " + (hasMasterPdf ? masterPdf.toAbsolutePath() : "(synthesized fallback)"));
 

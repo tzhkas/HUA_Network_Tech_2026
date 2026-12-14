@@ -23,6 +23,15 @@ legosync_proto.fields = {
     f_slot, f_step, f_pdf_len, f_pdf_data, f_raw_header
 }
 
+local KNOWN_COMMANDS = {
+    LIST_SETS   = true,
+    CREATE_ROOM = true,
+    JOIN        = true,
+    STEP_DONE   = true,
+    ROOM_STATUS = true,
+    QUIT        = true
+}
+
 function legosync_proto.dissector(buffer, pinfo, tree)
     local len = buffer:len()
     if len == 0 then return end
@@ -33,22 +42,30 @@ function legosync_proto.dissector(buffer, pinfo, tree)
 
     -- Check if UDP Discovery
     local first_bytes = buffer(0, math.min(17, len)):string()
-    if first_bytes:find("DISCOVER_LEGOSYNC") then
+    if first_bytes:find("DISCOVER_LEGOSYNC", 1, true) then
         pinfo.cols.info = "[DISCOVERY] Broadcast: DISCOVER_LEGOSYNC"
         subtree:add(f_type, "UDP Discovery Broadcast")
         subtree:add(f_raw_header, buffer():string())
         return
-    elseif first_bytes:find("OFFER_LEGOSYNC") then
-        local raw = buffer():string()
-        pinfo.cols.info = "[DISCOVERY] Offer: " .. raw:gsub("\n", "")
+    elseif first_bytes:find("OFFER_LEGOSYNC", 1, true) then
+        local raw = buffer():string():gsub("[\r\n]+$", "")
+        pinfo.cols.info = "[DISCOVERY] Offer: " .. raw
         subtree:add(f_type, "UDP Discovery Offer")
         subtree:add(f_raw_header, raw)
         return
     end
 
-    -- TCP Dissection: Read first text line up to newline
+    -- Detect raw PDF binary header or continuation TCP segments
     local raw_str = buffer():string()
-    local newline_pos = raw_str:find("\n")
+    if raw_str:sub(1, 5) == "%PDF-" then
+        subtree:add(f_type, "PDF Binary Data")
+        subtree:add(f_pdf_data, buffer(0, len))
+        pinfo.cols.info = string.format("[PDF STREAM] Header + %d bytes", len)
+        return
+    end
+
+    -- TCP Dissection: Read first text line up to newline
+    local newline_pos = raw_str:find("\n", 1, true)
     local header_line = ""
     local header_len = 0
 
@@ -60,14 +77,17 @@ function legosync_proto.dissector(buffer, pinfo, tree)
         header_len = len
     end
 
-    subtree:add(f_raw_header, header_line)
-
     -- Response parsing (starts with 3-digit status code, e.g., 200, 201, 400, 404, 409)
-    local status = header_line:match("^(%d%d%d)%s*(.*)")
+    local status = header_line:match("^(%d%d%d)%s")
+    if not status then
+        status = header_line:match("^(%d%d%d)$")
+    end
+
     if status then
         local code = tonumber(status)
+        subtree:add(f_raw_header, header_line)
         subtree:add(f_type, "Server Response")
-        subtree:add(f_status_code, code)
+        if code then subtree:add(f_status_code, code) end
 
         pinfo.cols.info = header_line
 
@@ -75,7 +95,7 @@ function legosync_proto.dissector(buffer, pinfo, tree)
         local bytes_str = header_line:match("BYTES=(%d+)")
         if bytes_str then
             local pdf_len = tonumber(bytes_str)
-            subtree:add(f_pdf_len, pdf_len)
+            if pdf_len then subtree:add(f_pdf_len, pdf_len) end
 
             if len > header_len then
                 local actual_pdf_len = len - header_len
@@ -84,7 +104,7 @@ function legosync_proto.dissector(buffer, pinfo, tree)
         end
 
         local slot_str = header_line:match("SLOT=(%d+)")
-        if slot_str then
+        if slot_str and tonumber(slot_str) then
             subtree:add(f_slot, tonumber(slot_str))
         end
 
@@ -92,13 +112,15 @@ function legosync_proto.dissector(buffer, pinfo, tree)
         if room_str then
             subtree:add(f_room, room_str)
         end
-    else
-        -- Command parsing (e.g. LIST_SETS, CREATE_ROOM, JOIN, STEP_DONE, ROOM_STATUS, QUIT)
-        subtree:add(f_type, "Client Command")
-        local cmd, rest = header_line:match("^(%a+)%s*(.*)")
-        cmd = cmd or header_line
-        subtree:add(f_command, cmd)
+        return
+    end
 
+    -- Client command parsing (supports underscores: LIST_SETS, CREATE_ROOM, STEP_DONE, ROOM_STATUS)
+    local cmd, rest = header_line:match("^([%a_]+)%s*(.*)")
+    if cmd and KNOWN_COMMANDS[cmd] then
+        subtree:add(f_raw_header, header_line)
+        subtree:add(f_type, "Client Command")
+        subtree:add(f_command, cmd)
         pinfo.cols.info = header_line
 
         if cmd == "JOIN" then
@@ -106,16 +128,33 @@ function legosync_proto.dissector(buffer, pinfo, tree)
             if room then subtree:add(f_room, room) end
             if player then subtree:add(f_player, player) end
         elseif cmd == "CREATE_ROOM" then
-            local set_id, builders = rest:match("(%S+)%s+(%S+)")
+            local set_id, builders = rest:match("(%S+)%s+(%d+)")
             if set_id then subtree:add(f_room, "SET:" .. set_id) end
-            if builders then subtree:add(f_slot, tonumber(builders)) end
+            if builders and tonumber(builders) then subtree:add(f_slot, tonumber(builders)) end
         elseif cmd == "STEP_DONE" then
             local room, slot, step = rest:match("(%S+)%s+(%d+)%s+(%d+)")
             if room then subtree:add(f_room, room) end
-            if slot then subtree:add(f_slot, tonumber(slot)) end
-            if step then subtree:add(f_step, tonumber(step)) end
+            if slot and tonumber(slot) then subtree:add(f_slot, tonumber(slot)) end
+            if step and tonumber(step) then subtree:add(f_step, tonumber(step)) end
+        elseif cmd == "ROOM_STATUS" then
+            local room = rest:match("(%S+)")
+            if room then subtree:add(f_room, room) end
         end
+        return
     end
+
+    -- LIST_SETS item row (e.g. "10334|Retro Radio|8|262|200")
+    if header_line:match("^%w+|.+|%d+|%d+|%d+") then
+        subtree:add(f_raw_header, header_line)
+        subtree:add(f_type, "Server Set Metadata")
+        pinfo.cols.info = "[SET] " .. header_line
+        return
+    end
+
+    -- Otherwise: TCP continuation segment of a binary PDF transfer
+    subtree:add(f_type, "PDF Binary Continuation")
+    subtree:add(f_pdf_data, buffer(0, len))
+    pinfo.cols.info = string.format("[PDF DATA] %d bytes", len)
 end
 
 -- Register dissector to TCP port 9000 and UDP port 9001

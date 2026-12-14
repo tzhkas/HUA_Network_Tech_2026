@@ -2,10 +2,12 @@ package gr.hua.lego.server;
 
 import com.google.gson.Gson;
 import com.sun.net.httpserver.HttpExchange;
-import com.sun.net.httpserver.HttpHandler;
 import com.sun.net.httpserver.HttpServer;
+import gr.hua.lego.pdf.ManualStorage;
 import gr.hua.lego.workload.LegoSetMetadata;
+import gr.hua.lego.workload.ScenarioPlan;
 import gr.hua.lego.workload.SlotPlan;
+import gr.hua.lego.workload.WorkloadPlan;
 import gr.hua.lego.workload.WorkloadRepository;
 
 import java.io.IOException;
@@ -20,33 +22,50 @@ import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 public class DashboardServer {
 
     private final int httpPort;
     private final RoomManager roomManager;
     private final WorkloadRepository workloadRepository;
+    private final ManualStorage manualStorage;
+    private final ProtocolEventLog eventLog;
     private HttpServer server;
+    private ExecutorService executor;
 
     public DashboardServer(int httpPort, RoomManager roomManager, WorkloadRepository workloadRepository) {
+        this(httpPort, roomManager, workloadRepository, new ManualStorage(workloadRepository.getDataDir()), null);
+    }
+
+    public DashboardServer(int httpPort, RoomManager roomManager, WorkloadRepository workloadRepository, ManualStorage manualStorage) {
+        this(httpPort, roomManager, workloadRepository, manualStorage, null);
+    }
+
+    public DashboardServer(int httpPort, RoomManager roomManager, WorkloadRepository workloadRepository, ManualStorage manualStorage, ProtocolEventLog eventLog) {
         this.httpPort = httpPort;
         this.roomManager = roomManager;
         this.workloadRepository = workloadRepository;
+        this.manualStorage = manualStorage;
+        this.eventLog = eventLog;
     }
 
     public void start() throws IOException {
         server = HttpServer.create(new InetSocketAddress(httpPort), 0);
 
-        // CORS & JSON helper handler
         server.createContext("/api/status", exchange -> {
             addCorsHeaders(exchange);
             if ("OPTIONS".equalsIgnoreCase(exchange.getRequestMethod())) {
                 exchange.sendResponseHeaders(204, -1);
                 return;
             }
-            String json = String.format("{\"status\":\"ONLINE\",\"tcpPort\":9000,\"udpPort\":9001,\"roomsSummary\":\"%s\"}",
-                    roomManager.getActiveRoomsSummary());
-            sendJsonResponse(exchange, 200, json);
+            Map<String, Object> status = new LinkedHashMap<>();
+            status.put("status", "ONLINE");
+            status.put("tcpPort", 9000);
+            status.put("udpPort", 9001);
+            status.put("roomsSummary", roomManager.getActiveRoomsSummary());
+            sendJsonResponse(exchange, 200, new Gson().toJson(status));
         });
 
         server.createContext("/api/sets", exchange -> {
@@ -56,15 +75,17 @@ public class DashboardServer {
                 return;
             }
             List<LegoSetMetadata> sets = workloadRepository.getAvailableSets();
-            StringBuilder sb = new StringBuilder("[");
-            for (int i = 0; i < sets.size(); i++) {
-                var s = sets.get(i);
-                if (i > 0) sb.append(",");
-                sb.append(String.format("{\"setId\":\"%s\",\"name\":\"%s\",\"totalBags\":%d,\"totalSteps\":%d,\"totalPages\":%d}",
-                        s.setId(), s.name(), s.totalBags(), s.totalSteps(), s.totalPages()));
+            List<Map<String, Object>> out = new ArrayList<>();
+            for (LegoSetMetadata s : sets) {
+                Map<String, Object> item = new LinkedHashMap<>();
+                item.put("setId", s.setId());
+                item.put("name", s.name());
+                item.put("totalBags", s.totalBags());
+                item.put("totalSteps", s.totalSteps());
+                item.put("totalPages", s.totalPages());
+                out.add(item);
             }
-            sb.append("]");
-            sendJsonResponse(exchange, 200, sb.toString());
+            sendJsonResponse(exchange, 200, new Gson().toJson(out));
         });
 
         server.createContext("/api/rooms", exchange -> {
@@ -98,12 +119,28 @@ public class DashboardServer {
                 sendJsonResponse(exchange, 400, "{\"error\":\"BAD_PARAMS\"}");
                 return;
             }
-            Path pdf = Path.of("data", "preprocessed", setId, builders + "p_slot" + slot + ".pdf");
-            if (!Files.exists(pdf)) {
+
+            byte[] bytes = null;
+            WorkloadPlan plan = workloadRepository.getPlan(setId);
+            if (plan != null) {
+                ScenarioPlan scenario = plan.getScenario(builders);
+                SlotPlan slotPlan = scenario != null ? scenario.getSlot(slot) : null;
+                if (slotPlan != null) {
+                    bytes = manualStorage.getManual(
+                            setId, builders, slot, slotPlan.startPage(), slotPlan.endPage(), slotPlan.role()
+                    );
+                }
+            }
+            if (bytes == null) {
+                Path pdf = Path.of("data", "preprocessed", setId, builders + "p_slot" + slot + ".pdf");
+                if (Files.exists(pdf)) {
+                    bytes = Files.readAllBytes(pdf);
+                }
+            }
+            if (bytes == null) {
                 sendJsonResponse(exchange, 404, "{\"error\":\"MANUAL_NOT_FOUND\"}");
                 return;
             }
-            byte[] bytes = Files.readAllBytes(pdf);
             exchange.getResponseHeaders().set("Content-Type", "application/pdf");
             exchange.sendResponseHeaders(200, bytes.length);
             try (OutputStream os = exchange.getResponseBody()) {
@@ -123,15 +160,21 @@ public class DashboardServer {
             }
             Map<String, String> q = parseQuery(exchange.getRequestURI().getRawQuery());
             try {
+                String setId = q.get("setId");
                 int builders = Integer.parseInt(q.get("builders"));
-                BuildRoom room = roomManager.createRoom(q.get("setId"), builders);
+                BuildRoom room = roomManager.createRoom(setId, builders);
+                manualStorage.warmupRoomManuals(setId, builders, room.getScenarioPlan());
+                if (eventLog != null) {
+                    eventLog.info("HTTP", exchange.getRemoteAddress().getAddress().getHostAddress(),
+                            "POST /api/room-create -> ROOM=" + room.getRoomCode() + " SET=" + setId + " BUILDERS=" + builders);
+                }
+
                 Map<String, Object> json = new LinkedHashMap<>();
                 json.put("roomCode", room.getRoomCode());
                 json.put("setId", room.getSetId());
                 json.put("totalBuilders", room.getTotalBuilders());
                 sendJsonResponse(exchange, 200, new Gson().toJson(json));
             } catch (IllegalArgumentException e) {
-                // also covers NumberFormatException (a subclass of IllegalArgumentException)
                 Map<String, Object> json = new LinkedHashMap<>();
                 json.put("error", e.getMessage() == null ? "BAD_PARAMS" : e.getMessage());
                 sendJsonResponse(exchange, 400, new Gson().toJson(json));
@@ -166,18 +209,113 @@ public class DashboardServer {
                 return;
             }
             SlotPlan plan = session.getSlotPlan();
+            if (eventLog != null) {
+                eventLog.info("HTTP", exchange.getRemoteAddress().getAddress().getHostAddress(),
+                        "POST /api/room-join -> '" + session.getPlayerName() + "' Slot " + plan.slot() + " Room " + room.getRoomCode());
+            }
             Map<String, Object> json = new LinkedHashMap<>();
             json.put("roomCode", room.getRoomCode());
             json.put("setId", room.getSetId());
             json.put("totalBuilders", room.getTotalBuilders());
             json.put("slot", plan.slot());
+            json.put("playerName", session.getPlayerName());
             json.put("role", plan.role());
             json.put("startStep", plan.startStep());
             json.put("endStep", plan.endStep());
+            json.put("startPage", plan.startPage());
+            json.put("endPage", plan.endPage());
             sendJsonResponse(exchange, 200, new Gson().toJson(json));
         });
 
-        server.setExecutor(null); // default executor
+        server.createContext("/api/room-remove-builder", exchange -> {
+            addCorsHeaders(exchange);
+            if ("OPTIONS".equalsIgnoreCase(exchange.getRequestMethod())) {
+                exchange.sendResponseHeaders(204, -1);
+                return;
+            }
+            if (!"POST".equalsIgnoreCase(exchange.getRequestMethod())) {
+                sendJsonResponse(exchange, 405, "{\"error\":\"METHOD_NOT_ALLOWED\"}");
+                return;
+            }
+            Map<String, String> q = parseQuery(exchange.getRequestURI().getRawQuery());
+            String code = q.get("room");
+            int slot;
+            try {
+                slot = Integer.parseInt(q.get("slot"));
+            } catch (NumberFormatException e) {
+                sendJsonResponse(exchange, 400, "{\"error\":\"BAD_PARAMS\"}");
+                return;
+            }
+            if (code == null || !code.matches("\\d{4}")) {
+                sendJsonResponse(exchange, 400, "{\"error\":\"BAD_PARAMS\"}");
+                return;
+            }
+            BuildRoom room = roomManager.getRoom(code);
+            if (room == null) {
+                sendJsonResponse(exchange, 404, "{\"error\":\"ROOM_NOT_FOUND\"}");
+                return;
+            }
+            boolean removed = room.removeBuilder(slot);
+            if (!removed) {
+                sendJsonResponse(exchange, 404, "{\"error\":\"SLOT_NOT_FOUND\"}");
+                return;
+            }
+            if (eventLog != null) {
+                eventLog.warn("HTTP", exchange.getRemoteAddress().getAddress().getHostAddress(),
+                        "POST /api/room-remove-builder -> Removed Slot " + slot + " from Room " + code);
+            }
+            sendJsonResponse(exchange, 200, "{\"removed\":true}");
+        });
+
+        server.createContext("/api/step-done", exchange -> {
+            addCorsHeaders(exchange);
+            if ("OPTIONS".equalsIgnoreCase(exchange.getRequestMethod())) {
+                exchange.sendResponseHeaders(204, -1);
+                return;
+            }
+            if (!"POST".equalsIgnoreCase(exchange.getRequestMethod())) {
+                sendJsonResponse(exchange, 405, "{\"error\":\"METHOD_NOT_ALLOWED\"}");
+                return;
+            }
+            Map<String, String> q = parseQuery(exchange.getRequestURI().getRawQuery());
+            String code = q.get("room");
+            int slot;
+            int step;
+            try {
+                slot = Integer.parseInt(q.get("slot"));
+                step = Integer.parseInt(q.get("step"));
+            } catch (NumberFormatException e) {
+                sendJsonResponse(exchange, 400, "{\"error\":\"BAD_PARAMS\"}");
+                return;
+            }
+            BuildRoom room = roomManager.getRoom(code);
+            if (room == null) {
+                sendJsonResponse(exchange, 404, "{\"error\":\"ROOM_NOT_FOUND\"}");
+                return;
+            }
+            String result = room.recordStepDone(slot, step);
+            Map<String, Object> json = new LinkedHashMap<>();
+            if ("OK".equals(result)) {
+                if (eventLog != null) {
+                    eventLog.info("HTTP", exchange.getRemoteAddress().getAddress().getHostAddress(),
+                            "POST /api/step-done -> Room " + code + " Slot " + slot + " Step " + step);
+                }
+                json.put("ok", true);
+                json.put("slot", slot);
+                json.put("step", step);
+                sendJsonResponse(exchange, 200, new Gson().toJson(json));
+            } else {
+                if (eventLog != null) {
+                    eventLog.warn("HTTP", exchange.getRemoteAddress().getAddress().getHostAddress(),
+                            "POST /api/step-done -> " + result + " (Room " + code + " Slot " + slot + " Step " + step + ")");
+                }
+                json.put("error", result);
+                sendJsonResponse(exchange, 400, new Gson().toJson(json));
+            }
+        });
+
+        executor = Executors.newFixedThreadPool(8);
+        server.setExecutor(executor);
         server.start();
         System.out.println("[Web Dashboard] HTTP Monitor API listening on http://localhost:" + httpPort);
     }
@@ -185,6 +323,9 @@ public class DashboardServer {
     public void stop() {
         if (server != null) {
             server.stop(0);
+        }
+        if (executor != null) {
+            executor.shutdownNow();
         }
     }
 

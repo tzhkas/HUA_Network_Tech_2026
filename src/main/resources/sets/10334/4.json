@@ -1,0 +1,67 @@
+{
+  "builderCount": 4,
+  "description": "Four-builder modular split assigning two complete bags per builder across the base chassis and worm-gear rail (Bags 1-2), dials and side panels (Bags 3-4), top/bottom shell and lower grille (Bags 5-6), and upper grille, phone mount, handle, and sound brick (Bags 7-8).",
+  "slots": [
+    {
+      "slot": 1,
+      "role": "Lower Chassis & Worm-Gear Tuner Rail",
+      "assignedBags": [1, 2],
+      "startStep": 1,
+      "endStep": 51,
+      "startPage": 10,
+      "endPage": 49,
+      "dependencies": []
+    },
+    {
+      "slot": 2,
+      "role": "Tuning Scale, Knobs, Needle & Side Panels",
+      "assignedBags": [3, 4],
+      "startStep": 52,
+      "endStep": 138,
+      "startPage": 50,
+      "endPage": 112,
+      "dependencies": [
+        {
+          "dependsOnSlot": 1,
+          "dependsOnStep": 51,
+          "unlocksAtStep": 52,
+          "instructionMessage": "Wait for Builder 1 to finish mounting the worm-gear tuner rail onto the lower chassis (Step 51) before installing the tuning dial scale, knobs, and side panels at Step 52."
+        }
+      ]
+    },
+    {
+      "slot": 3,
+      "role": "Bottom/Top Exterior Panels & Lower Speaker Grille",
+      "assignedBags": [5, 6],
+      "startStep": 139,
+      "endStep": 194,
+      "startPage": 113,
+      "endPage": 141,
+      "dependencies": [
+        {
+          "dependsOnSlot": 2,
+          "dependsOnStep": 138,
+          "unlocksAtStep": 150,
+          "instructionMessage": "Build the standalone bottom trim panel (Steps 139-149) in parallel, then wait for Builder 2 to finish the side panels (Step 138) before attaching it at Step 150."
+        }
+      ]
+    },
+    {
+      "slot": 4,
+      "role": "Upper Speaker Grille, Phone Mount, Handle & Sound Brick",
+      "assignedBags": [7, 8],
+      "startStep": 195,
+      "endStep": 262,
+      "startPage": 142,
+      "endPage": 184,
+      "dependencies": [
+        {
+          "dependsOnSlot": 3,
+          "dependsOnStep": 194,
+          "unlocksAtStep": 195,
+          "instructionMessage": "Wait for Builder 3 to finish the top/bottom shell panels and lower speaker grille (Step 194) before extending the grille at Step 195 and mounting it onto the radio at Step 232."
+        }
+      ]
+    }
+  ]
+}

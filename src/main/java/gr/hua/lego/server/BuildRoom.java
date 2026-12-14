@@ -64,6 +64,12 @@ public class BuildRoom {
         return activeSlots.size() >= totalBuilders;
     }
 
+    public synchronized boolean removeBuilder(int slot) {
+        BuilderSession removed = activeSlots.remove(slot);
+        slotProgress.remove(slot);
+        return removed != null;
+    }
+
     public synchronized int getConnectedCount() {
         return activeSlots.size();
     }
